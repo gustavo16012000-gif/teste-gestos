@@ -23,6 +23,7 @@ header{display:flex;align-items:center;gap:12px}header div{flex:1}#cs{font-size:
 .box{background:var(--deep);border-radius:16px;padding:14px;display:grid;gap:10px}summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
 input,select{font:inherit;width:100%;min-height:46px;border-radius:8px;border:1px solid #2f7a75;background:#0a2c2b;color:var(--ink);padding:0 12px}a{color:var(--sun);display:inline-flex;align-items:center;min-height:44px}
 #cam{position:relative;background:#0a0d0e;border-radius:14px;overflow:hidden;aspect-ratio:4/3}#cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#cam video{filter:blur(12px) brightness(.45);transform:scaleX(-1) scale(1.06)}
 #msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:18px;text-align:center;background:#0a0d0e}#msg button{padding:0 20px}
 #out{background:#fff;color:#14302f;border-radius:14px;padding:10px 14px}#out.go{background:var(--sun)}#out.off{background:#8e1f1f;color:#fff}#big{font-size:26px;font-weight:700;line-height:1.1}
 .bar{height:10px;border-radius:5px;background:#0002;overflow:hidden;margin-top:6px}.bar div{height:100%;width:0;background:#0d8f85}.st{font-size:14px;color:var(--soft)}
@@ -39,12 +40,13 @@ input,select{font:inherit;width:100%;min-height:46px;border-radius:8px;border:1p
 <div id="cam"><video id="v" playsinline muted></video><canvas id="c"></canvas><div id="msg"><p id="mt">Toque para começar</p><button class="main" id="go">Ligar a câmera</button></div></div>
 <div id="out" aria-live="polite"><div id="big">Câmera desligada</div><div id="sub">A imagem não sai do iPhone</div><div class="bar"><div id="bp"></div></div></div>
 <p class="st">Vendo: <b id="sg">nenhum</b>. Mão: <b id="sm">não aparece</b>. TV: <b id="stv">ligada</b></p>
-<p class="st">1 dedo parado: YouTube. 1 dedo subindo ou descendo: volume. 2: See Play. 3: Spotify. 4: Faroeste. Joinha: mudo. Mão aberta: espere as duas linhas. Passe a linha de cima (+) ou de baixo (−) para o volume e mova para os lados para o canal. Mão fechada por 4 segundos: desliga.</p></section>
+<p class="st">Volume: passe a mão para cima ou para baixo, de qualquer jeito. Canal: passe para o lado. 1 dedo: YouTube. 2: See Play. 3: Spotify. 4: Faroeste. Joinha: mudo. Mão fechada por 4 segundos: desliga. Toque na imagem para mudar a área de lugar.</p></section>
 <details class="box" id="cfg"><summary>Configurar a conexão</summary>
-<label for="sens">Sensibilidade do volume e do canal<select id="sens"><option value="baixa">Baixa: precisa mover mais</option><option value="media">Média</option><option value="alta">Alta: basta mover pouco</option></select></label>
+<label for="area">Área lida pela câmera<select id="area"><option value="pequena">Pequena</option><option value="media">Média</option><option value="grande">Imagem inteira</option></select></label>
+<label for="sens">Sensibilidade do volume e do canal<select id="sens"><option value="baixa">Baixa: movimento maior</option><option value="media">Média</option><option value="alta">Alta: movimento menor</option></select></label>
 <label for="ip">IP da TV<input id="ip" inputmode="decimal" autocomplete="off" value="192.168.1.14"></label>
 <button type="button" id="grv">Gravar caminho do See Play</button><p class="st" id="cam2"></p>
-<a id="aut" target="_blank" rel="noopener">1. Autorizar no Safari</a><button id="con">2. Conectar à TV</button><p class="st" id="ver">Versão 6</p></details>
+<a id="aut" target="_blank" rel="noopener">1. Autorizar no Safari</a><button id="con">2. Conectar à TV</button><p class="st" id="ver">Versão 7</p></details>
 </main>
 <script>
 {
@@ -52,7 +54,7 @@ const $=i=>document.getElementById(i),ls=(k,v)=>{try{return v===undefined?localS
 const APP={d1:'111299001912',d2:ls('seeplay')||'',d3:'3201606009684',d4:'HEPsqFNie0.tvplusstandalone'},N={d1:'YouTube',d2:'See Play',d3:'Spotify',d4:'Faroeste',jo:'Mudo'};
 const LAB={d1:'1 dedo',d2:'2 dedos',d3:'3 dedos',d4:'4 dedos',jo:'Joinha',punho:'Mão fechada',palma:'Mão aberta'};
 const HOLD={d1:2000,d2:2000,d3:2000,d4:2000,jo:2000,punho:4000,palma:2000};
-$('ip').value=ls('ip')||$('ip').value;$('sens').value=['baixa','media','alta'].includes(ls('sens'))?ls('sens'):'media';$('sens').onchange=()=>ls('sens',$('sens').value);
+$('ip').value=ls('ip')||$('ip').value;$('sens').value=['baixa','media','alta'].includes(ls('sens'))?ls('sens'):'media';$('area').value=['pequena','media','grande'].includes(ls('area'))?ls('area'):'media';$('area').onchange=()=>ls('area',$('area').value);$('sens').onchange=()=>ls('sens',$('sens').value);
 const okIp=v=>/^(\d{1,3}\.){3}\d{1,3}$/.test(v)&&v.split('.').every(n=>n<=255)&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(v);
 const tvIp=()=>$('ip').value.trim().replace(/,/g,'.');
 const aut=()=>{const v=tvIp();if(okIp(v)){$('aut').href='https://'+v+':8002/api/v2/';ls('ip',v)}else $('aut').removeAttribute('href')};aut();$('ip').oninput=aut;
@@ -121,30 +123,35 @@ const fire=(id,now)=>{
  else if(id=='jo'){key('MUTE');pause=now+2500;show('Mudo','Repita para voltar o som','go');beep(740)}
  else{const ok=open(id);pause=now+5000;show(N[id],ok?'Abrindo na TV':'Ainda não encontrei esse aplicativo','go');beep(880,1175)}
  reset()};
-const shift=(dir,now)=>{flash=now+1100;const v=dir=='cima'||dir=='baixo';if(!v||out!==dir){key({cima:'VOLUP',baixo:'VOLDOWN',dir:'CHUP',esq:'CHDOWN'}[dir]);beep(740)}else if(live())raw(dir=='cima'?'VOLUP':'VOLDOWN');
- show({cima:'Aumentando o volume',baixo:'Diminuindo o volume',dir:'Próximo canal',esq:'Canal anterior'}[dir],dir=='cima'||dir=='baixo'?'Mais longe, mais rápido. Volte ao meio para parar':'Volte a mão ao meio')};
-// centro sensivel a inclinar o punho: meio entre a base e a ponta do dedo medio
-const SENS={baixa:1.35,media:1,alta:.72};let sm=null,openAt=0,modo='',usou=false;
-const step=(p,now)=>{prog=0;if(going||now<pause)return;
- if(!p){if(now-seen>600){reset();sm=null;modo='';usou=false;if(now>flash)show(tv?'Pronto':'TV desligada',tv?'Mostre a mão para a câmera':'Abra a mão por 2 segundos para ligar')}return}
- seen=now;hist.push(classify(p));if(hist.length>7)hist.shift();
- const cnt={};hist.forEach(h=>cnt[h]=(cnt[h]||0)+1);const g=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
- const palm=d(p[0],p[9]),sure=cnt[g]>=4,open=sure&&(g=='palma'||g=='d4'||g=='d1');
- if(open){const m=g=='d1'?'dedo':'mao';if(m!=modo&&!(out&&now-openAt<900)){modo=m;anchor=still=out=null;sm=null;usou=false}if(m==modo)openAt=now}else if(sure&&!out){usou=false}
- const c=modo=='dedo'?{x:p[8].x,y:p[8].y}:{x:(p[9].x+p[12].x)/2,y:(p[9].y+p[12].y)/2};sm=sm?{x:sm.x+(c.x-sm.x)*.45,y:sm.y+(c.y-sm.y)*.45}:c;
- const k=SENS[$('sens').value]||1;
- if(tv&&(open||(anchor&&now-openAt<(out?900:350)))){
-  if(!anchor){if(!still||Math.hypot(sm.x-still.x,sm.y-still.y)>palm*.22){still={...sm};stillAt=now}else if(now-stillAt>(modo=='dedo'?350:250)){anchor={...sm,r:palm}}}
-  else{const dx=(sm.x-anchor.x)/anchor.r/k,dy=(sm.y-anchor.y)/anchor.r/k,ax=Math.abs(dx),ay=Math.abs(dy);
-   const w=ay>=ax*.8?(ay>.5?(dy<0?'cima':'baixo'):''):(ax>.8&&modo=='mao'?(dx<0?'dir':'esq'):''),vert=w=='cima'||w=='baixo';
-   if(w){usou=true;if(!out||(vert&&out==w&&now>rep)){shift(w,now);out=w;rep=now+Math.max(90,330-Math.max(0,ay-.5)*340)}else if(vert&&out==w)flash=now+500;cur=null;return g}
-   if(ay<.32&&(ax<.45||modo=='dedo'))out=null;else if(modo!='dedo'||out||usou){cur=null;return g}
-   if(modo=='dedo'&&!out){anchor.x+=(sm.x-anchor.x)*.02;anchor.y+=(sm.y-anchor.y)*.02}}
- }else{anchor=still=out=null}
- if(!sure)return g;
- if(out||now<flash){cur=null;return g}
- if(tv&&g=='d1'&&usou){cur=null;show('Volume pelo dedo','Suba ou desça. Abaixe a mão para terminar');return g}
- if(tv?g=='palma':g!='palma'){cur=null;show(tv?'Mão aberta':'TV desligada',tv?(anchor?'Suba ou desça a mão: volume. Para os lados: canal':'Segure parada um instante'):'Abra a mão por 2 segundos para ligar');return g}
+// passar a mao (qualquer formato): trajetoria, velocidade e distancia em "maos"
+const SENS={baixa:1.35,media:1,alta:.72};let trail=[],size=0,sw=null,armada=0,desde=0,calmo=0,ult=null,bloq=0,fila=[];
+const kk=()=>SENS[$('sens').value]||1;
+const mandar=(k,n)=>{fila.forEach(clearTimeout);fila=[];key(k);for(let i=1;i<n;i++)fila.push(setTimeout(()=>{if(live())raw(k)},i*80))};
+const passou=(dir,dist,now)=>{if(ult&&ult.dir!==dir&&now-ult.t<1500&&ult.par===dir)return;
+ ult={dir,t:now,par:{cima:'baixo',baixo:'cima',dir:'esq',esq:'dir'}[dir]};flash=now+1200;bloq=now+5000;cur=null;beep(740);
+ if(dir=='cima'||dir=='baixo'){const n=Math.max(2,Math.min(14,Math.round(dist*7)));mandar(dir=='cima'?'VOLUP':'VOLDOWN',n);show(dir=='cima'?'Volume + '+n:'Volume − '+n,'Passe a mão de novo para continuar','go')}
+ else{key(dir=='dir'?'CHUP':'CHDOWN');show(dir=='dir'?'Próximo canal':'Canal anterior','','go')}};
+const fim=(now,perdeu)=>{const s=sw;sw=null;if(!s)return;const k=kk(),dx=s.x/k,dy=s.y/k,ax=Math.abs(dx),ay=Math.abs(dy);
+ if(ay>=ax*.9){if(ay>.6&&!(perdeu&&dy>0))passou(dy<0?'cima':'baixo',ay,now)}else if(ax>1.1&&ax>ay*1.2&&!perdeu)passou(dx<0?'dir':'esq',ax,now)};
+const step=(p,now)=>{prog=0;if(going)return;
+ if(!p){if(now-seen>280&&seen){fim(now,true);trail=[];armada=0;desde=0;size=0;bloq=0;reset();seen=0}if(!seen&&now>flash&&now>pause)show(tv?'Pronto':'TV desligada',tv?'Mostre a mão dentro da área':'Abra a mão por 2 segundos para ligar');return}
+ seen=now;if(!desde){desde=now;calmo=now}
+ const s0=Math.max(d(p[0],p[9]),d(p[5],p[17])*1.2);size=size?size+(s0-size)*.08:s0;
+ const c={x:0,y:0,t:now};p.forEach(q=>{c.x+=q.x/21;c.y+=q.y/21});const l=trail[trail.length-1];if(l){c.x=l.x+(c.x-l.x)*.65;c.y=l.y+(c.y-l.y)*.65}
+ trail.push(c);while(trail.length>2&&now-trail[0].t>700)trail.shift();
+ const o=trail.find(q=>now-q.t<=140)||l||c,dt=Math.max(33,now-o.t)/1000,vx=(c.x-o.x)/size/dt,vy=(c.y-o.y)/size/dt,v=Math.hypot(vx,vy);
+ if(v>.6)calmo=now;if(!armada&&(now-calmo>150||now-desde>900))armada=now;
+ hist.push(classify(p));if(hist.length>7)hist.shift();const cnt={};hist.forEach(h=>cnt[h]=(cnt[h]||0)+1);const g=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+ if(now<pause){sw=null;return g}
+ if(tv&&armada){
+  if(!sw&&v>1.2*kk())sw={x0:o.x,y0:o.y,x:0,y:0,t:now};
+  if(sw){const x=(c.x-sw.x0)/size,y=(c.y-sw.y0)/size;if(Math.hypot(x,y)>=Math.hypot(sw.x,sw.y)){sw.x=x;sw.y=y}
+   const dirv=(vx*sw.x+vy*sw.y)/(Math.hypot(sw.x,sw.y)||1);if(now-sw.t>90&&(dirv<.6||now-sw.t>1600))fim(now,false);cur=null;return g}
+ }
+ if(cnt[g]<4)return g;
+ if(now<flash||v>.9){cur=null;return g}
+ if(tv&&now<bloq){cur=null;show('Volume e canal','Passe a mão de novo, ou abaixe a mão para outro gesto');return g}
+ if(tv?g=='palma':g!='palma'){cur=null;show(tv?'Mão pronta':'TV desligada',tv?'Passe a mão para cima, para baixo ou para o lado':'Abra a mão por 2 segundos para ligar');return g}
  if(cur!==g){cur=g;since=now}
  prog=Math.min(1,(now-since)/HOLD[g]);
  if(g=='punho')show('Desligando em '+Math.max(1,Math.ceil((HOLD.punho-(now-since))/1000)),'Abra a mão para cancelar','off');else show(LAB[g],'Continue: '+(g=='palma'?'ligar a TV':N[g]||''));
@@ -154,18 +161,24 @@ window.__t={classify,step};
 // --- câmera ---
 const V=$('v'),C=$('c'),X=C.getContext('2d');let H=null,lt=-1;
 const fail=t=>{$('msg').hidden=false;$('mt').textContent=t;$('go').textContent='Tentar de novo';$('go').hidden=false};
-const LK=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
-const loop=()=>{requestAnimationFrame(loop);if(!H||V.readyState<2||V.currentTime===lt)return;lt=V.currentTime;const now=performance.now(),w=V.videoWidth,h=V.videoHeight;
- if(C.width!==w||C.height!==h){C.width=w;C.height=h}
- let q=null;try{const r=H.detectForVideo(V,now);if(r.landmarks[0])q=r.landmarks[0].map(p=>({x:p.x*w/h,y:p.y,z:p.z*w/h}))}catch(e){console.error(e);return}
- const g=step(q,now);X.clearRect(0,0,w,h);
- if(q){X.strokeStyle='#5dcaa5';X.fillStyle='#fff';X.lineWidth=h/120;X.beginPath();for(const[a,b]of LK){X.moveTo(q[a].x*h,q[a].y*h);X.lineTo(q[b].x*h,q[b].y*h)}X.stroke();for(const p of q){X.beginPath();X.arc(p.x*h,p.y*h,h/110,0,7);X.fill()}}
- if(anchor){const k=SENS[$('sens').value]||1,R=anchor.r*h,ax=anchor.x*h,ay=anchor.y*h,z=R*.5*k,L=R*1.1;X.lineCap='round';
-  for(const s of [-1,1]){const on=out==(s<0?'cima':'baixo'),y=ay+s*z;X.strokeStyle=on?'#ffd23f':'#ffffffcc';X.lineWidth=h/(on?60:130);X.beginPath();X.moveTo(ax-L,y);X.lineTo(ax+L,y);X.stroke();
-   const q0=y+s*R*.42,m=R*.2;X.lineWidth=h/55;X.beginPath();X.moveTo(ax-L-m,q0);X.lineTo(ax-L+m,q0);if(s<0){X.moveTo(ax-L,q0-m);X.lineTo(ax-L,q0+m)}X.stroke()}
-  if(sm){X.fillStyle='#ffd23f';X.beginPath();X.arc(sm.x*h,sm.y*h,h/45,0,7);X.fill()}}
+const AREA={pequena:[.5,.55],media:[.68,.75],grande:[1,1]},R=document.createElement('canvas'),RX=R.getContext('2d');let cx=.5,cy=.5;
+{const q=(ls('areac')||'').split(',').map(Number);if(q.length==2&&q.every(n=>n>=0&&n<=1)){cx=q[0];cy=q[1]}}
+const area=(w,h)=>{const[a,b]=AREA[$('area').value]||AREA.media,rw=Math.round(w*a),rh=Math.round(h*b);return[Math.round(Math.max(0,Math.min(w-rw,cx*w-rw/2))),Math.round(Math.max(0,Math.min(h-rh,cy*h-rh/2))),rw,rh]};
+C.onclick=e=>{if(!V.videoWidth)return;const b=C.getBoundingClientRect(),w=V.videoWidth,h=V.videoHeight,s=Math.max(b.width/w,b.height/h);cx=Math.max(0,Math.min(1,.5-(e.clientX-b.left-b.width/2)/s/w));cy=Math.max(0,Math.min(1,.5+(e.clientY-b.top-b.height/2)/s/h));ls('areac',cx.toFixed(3)+','+cy.toFixed(3))};
+const loop=()=>{requestAnimationFrame(loop);if(!H||!V.srcObject||V.readyState<2||V.currentTime===lt)return;lt=V.currentTime;const now=performance.now(),w=V.videoWidth,h=V.videoHeight,[rx,ry,rw,rh]=area(w,h);
+ if(C.width!==w||C.height!==h){C.width=w;C.height=h;$('cam').style.aspectRatio=w+'/'+h}const k=Math.min(1,640/Math.max(rw,rh)),cw=Math.round(rw*k),ch=Math.round(rh*k);if(R.width!==cw||R.height!==ch){R.width=cw;R.height=ch}
+ RX.drawImage(V,rx,ry,rw,rh,0,0,cw,ch);let q=null;
+ try{const r=H.detectForVideo(R,now);if(r.landmarks[0])q=r.landmarks[0].map(p=>({x:(rx+p.x*rw)/h,y:(ry+p.y*rh)/h,z:p.z*rw/h}))}catch(e){console.error(e);return}
+ const g=step(q,now);desenha(q,w,h,[rx,ry,rw,rh],now);
  $('bp').style.width=prog*100+'%';$('sg').textContent=g?LAB[g]:q?'...':'nenhum';$('stv').textContent=tv?'ligada':'desligada';
  const s=q&&d(q[0],q[9]);$('sm').textContent=!q?'não aparece':s<.07?'muito longe':s>.45?'perto demais':'bom tamanho'};
+const caixa=(x,y,w,h,r)=>{X.beginPath();X.moveTo(x+r,y);X.arcTo(x+w,y,x+w,y+h,r);X.arcTo(x+w,y+h,x,y+h,r);X.arcTo(x,y+h,x,y,r);X.arcTo(x,y,x+w,y,r);X.closePath()};
+const desenha=(q,w,h,[rx,ry,rw,rh],now)=>{X.clearRect(0,0,w,h);X.lineCap='round';const cor=sw||now<flash?'#ffd23f':'#5ff0e0',L=Math.min(rw,rh)*.12;
+ if(q){let a=1e9,b=1e9,e=-1e9,f=-1e9;q.forEach(p=>{a=Math.min(a,p.x*h);e=Math.max(e,p.x*h);b=Math.min(b,p.y*h);f=Math.max(f,p.y*h)});const m=Math.max(e-a,f-b)*.22;a=Math.max(rx,a-m);b=Math.max(ry,b-m);e=Math.min(rx+rw,e+m);f=Math.min(ry+rh,f+m);
+  if(e-a>4&&f-b>4){X.save();caixa(a,b,e-a,f-b,Math.min(e-a,f-b)*.2);X.clip();X.drawImage(V,a,b,e-a,f-b,a,b,e-a,f-b);X.restore();X.strokeStyle=cor;X.lineWidth=h/160;caixa(a,b,e-a,f-b,Math.min(e-a,f-b)*.2);X.stroke()}
+  for(let i=1;i<trail.length;i++){const u=trail[i-1],z=trail[i];X.globalAlpha=Math.max(0,1-(now-z.t)/700);X.strokeStyle=cor;X.lineWidth=h/(60-34*i/trail.length);X.beginPath();X.moveTo(u.x*h,u.y*h);X.lineTo(z.x*h,z.y*h);X.stroke()}X.globalAlpha=1;
+  const c=trail[trail.length-1];if(c){X.fillStyle=cor;X.beginPath();X.arc(c.x*h,c.y*h,h/50,0,7);X.fill()}}
+ X.strokeStyle=cor;X.lineWidth=h/110;for(const[x,y,sx,sy]of[[rx,ry,1,1],[rx+rw,ry,-1,1],[rx,ry+rh,1,-1],[rx+rw,ry+rh,-1,-1]]){const o=h/90;X.beginPath();X.moveTo(x+sx*(o+L),y+sy*o);X.lineTo(x+sx*o,y+sy*o);X.lineTo(x+sx*o,y+sy*(o+L));X.stroke()}};
 $('go').onclick=async()=>{$('go').hidden=true;
  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){fail('A câmera só funciona com a página aberta por um endereço https, no Safari. Abrir o arquivo direto não funciona.');return}
