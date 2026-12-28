@@ -29,12 +29,16 @@ li button{min-height:44px;font-size:14px;padding:0 10px;flex:none}li.bad span{te
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 </style></head><body><main>
 <h1>Teste de gestos</h1>
-<p><a href="tv.html" style="color:var(--sun)">Testar os aplicativos na TV Samsung</a></p>
+<p><a href="tv.html" style="color:var(--sun)">Testar os aplicativos pelos botões</a></p>
 <div id="cam"><video id="v" playsinline muted></video><canvas id="c"></canvas>
 <div id="msg"><p id="mt">A imagem é analisada neste aparelho. Nenhum vídeo é gravado ou enviado.</p><button class="main" id="go">Ligar a câmera</button></div></div>
 <div id="out" aria-live="polite"><div id="big">Câmera desligada</div><div id="sub">Toque em Ligar a câmera</div><div class="bar"><div id="bp"></div></div></div>
 <div class="st"><span>TV simulada: <b id="stv">ligada</b></span><span>Volume: <b id="svol">12</b></span><span>Gesto visto: <b id="sg">nenhum</b></span><span>Mão: <b id="sm">não aparece</b></span></div>
-<section class="box"><h2>O que cada gesto abre</h2><p>Troque pelos aplicativos e canais que você quer usar.</p><div id="names"></div></section>
+<section class="box"><h2>Comandar a TV Samsung</h2>
+<p><label for="real" style="display:flex;gap:12px;align-items:center;min-height:44px;margin:0"><input type="checkbox" id="real" checked style="width:26px;height:26px;flex:none;accent-color:var(--sun)">Abrir os aplicativos na TV de verdade</label></p>
+<label for="ip">IP da TV<input type="text" id="ip" inputmode="decimal" autocomplete="off" value="192.168.1.14"></label>
+<p style="margin-top:10px">Funcionam na TV: 1 dedo, 3 dedos e 4 dedos. Ao abrir um aplicativo, o iPhone mostra a resposta da TV. Toque em voltar para fazer outro gesto.</p></section>
+<section class="box"><h2>Nome de cada gesto</h2><p>Mudar o nome aqui não muda o aplicativo que abre na TV.</p><div id="names"></div></section>
 <section class="box"><h2>Como fazer os gestos</h2><p>Mantenha o cotovelo apoiado e a palma virada para a câmera.</p>
 <p style="margin-top:8px"><b>1 a 4 dedos ou joinha:</b> segure por 2 segundos. Nos 4 dedos, dobre bem o polegar.</p>
 <p style="margin-top:8px"><b>Canal e volume:</b> abra a mão, espere o círculo amarelo aparecer e mova a mão para o lado, para cima ou para baixo. Volte ao círculo para parar.</p>
@@ -50,6 +54,16 @@ const LAB={d1:'1 dedo',d2:'2 dedos',d3:'3 dedos',d4:'4 dedos',jo:'Joinha',punho:
 const DEF={d1:'YouTube',d2:'See Play',d3:'Spotify',d4:'Western Bound (Samsung TV Plus)',jo:'Livre'};
 let N={...DEF};try{Object.assign(N,JSON.parse(localStorage.getItem('nomes2')||'{}'))}catch{}
 for(const k in DEF){const l=document.createElement('label'),i=document.createElement('input');l.append(LAB[k],i);i.type='text';i.id='n-'+k;i.maxLength=60;i.value=N[k];i.oninput=()=>{N[k]=i.value;try{localStorage.setItem('nomes2',JSON.stringify(N))}catch{}};$('names').append(l)}
+// --- comando para a TV Samsung ---
+const APP={d1:'111299001912',d3:'3201606009684',d4:'HEPsqFNie0.tvplusstandalone'};
+try{$('ip').value=localStorage.getItem('ip')||$('ip').value;$('real').checked=localStorage.getItem('real')!=='0'}catch{}
+$('ip').oninput=()=>{try{localStorage.setItem('ip',$('ip').value.trim())}catch{}};
+$('real').onchange=()=>{try{localStorage.setItem('real',$('real').checked?'1':'0')}catch{}};
+const okIp=v=>/^(\d{1,3}\.){3}\d{1,3}$/.test(v)&&v.split('.').every(n=>n<=255)&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(v);
+let going=false;
+const send=id=>{const v=$('ip').value.trim().replace(/,/g,'.');if(!okIp(v))return 'Confira o IP da TV';if(!APP[id])return 'Ainda sem código para abrir na TV';
+ going=true;setTimeout(()=>{try{sessionStorage.setItem('volta','1')}catch{}const f=document.createElement('form');f.method='post';f.action='http://'+v+':8001/api/v2/applications/'+APP[id];document.body.append(f);f.submit()},900);return 'Abrindo na TV'};
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 // --- reconhecimento ---
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,(a.z||0)-(b.z||0));
 const ang=(a,b,c)=>{const u=[a.x-b.x,a.y-b.y,(a.z||0)-(b.z||0)],v=[c.x-b.x,c.y-b.y,(c.z||0)-(b.z||0)];return Math.acos(Math.max(-1,Math.min(1,(u[0]*v[0]+u[1]*v[1]+u[2]*v[2])/(Math.hypot(...u)*Math.hypot(...v)||1))))*57.3};
@@ -62,18 +76,18 @@ let tv=true,vol=12,hist=[],cur=null,since=0,seen=0,pause=0,anchor=null,still=nul
 const beep=(...f)=>{try{f.forEach((q,k)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*.14;o.frequency.value=q;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.13);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.14)})}catch{}};
 const show=(b,s,c='')=>{if($('big').textContent!==b)$('big').textContent=b;if($('sub').textContent!==s)$('sub').textContent=s;$('out').className=c};
 const add=t=>{log.unshift({t,h:new Date().toLocaleTimeString('pt-BR'),d:dist,bad:false});if(log.length>60)log.pop();drawLog()};
-const drawLog=()=>{$('log').replaceChildren(...log.map(e=>{const l=document.createElement('li'),s=document.createElement('span'),b=document.createElement('button');s.textContent=`${e.t} (${e.d}, ${e.h})`;b.textContent=e.bad?'Desmarcar':'Saiu errado';l.className=e.bad?'bad':'';b.onclick=()=>{e.bad=!e.bad;drawLog()};l.append(s,b);return l}))};
+const drawLog=()=>{try{sessionStorage.setItem('log',JSON.stringify(log))}catch{}$('log').replaceChildren(...log.map(e=>{const l=document.createElement('li'),s=document.createElement('span'),b=document.createElement('button');s.textContent=`${e.t} (${e.d}, ${e.h})`;b.textContent=e.bad?'Desmarcar':'Saiu errado';l.className=e.bad?'bad':'';b.onclick=()=>{e.bad=!e.bad;drawLog()};l.append(s,b);return l}))};
 const reset=()=>{cur=null;since=0;hist=[];anchor=still=out=null;prog=0};
 const fire=(id,now)=>{
  if(id=='palma'){tv=true;pause=now+2000;show('Ligando a TV','Já pode escolher','go');beep(660,880);add('Mão aberta: ligar')}
  else if(id=='punho'){tv=false;pause=now+2000;show('TV desligada','Abra a mão por 2 segundos para ligar','off');beep(440,294);add('Mão fechada: desligar')}
- else{pause=now+PAUSE;show(N[id]||LAB[id],'Abrindo. Pausa de 5 segundos','go');beep(880,1175);add(LAB[id]+': '+(N[id]||'sem nome'))}
+ else{pause=now+PAUSE;show(N[id]||LAB[id],$('real').checked?send(id):'Só teste: a TV não muda','go');beep(880,1175);add(LAB[id]+': '+(N[id]||'sem nome'))}
  reset()};
 const shift=(dir,now)=>{flash=now+1100;
  if(dir=='cima'||dir=='baixo'){const first=out!==dir;vol=Math.max(0,Math.min(30,vol+(dir=='cima'?1:-1)));show('Volume '+vol,dir=='cima'?'Aumentando':'Diminuindo');if(first){beep(740);add(dir=='cima'?'Para cima: volume':'Para baixo: volume')}}
  else{show(dir=='dir'?'Próximo canal':'Canal anterior','Volte a mão ao círculo');beep(740);add(dir=='dir'?'Para a direita: próximo':'Para a esquerda: anterior')}};
 // p: 21 pontos com x já corrigido pela proporção; x cresce para a esquerda dele
-const step=(p,now)=>{prog=0;
+const step=(p,now)=>{prog=0;if(going)return;
  if(now<pause){if(p)prog=0;return}
  if(!p){if(now-seen>350){reset();if(now>flash)show(tv?'Pronto':'TV desligada',tv?'Mostre a mão para a câmera':'Abra a mão por 2 segundos para ligar')}return}
  seen=now;hist.push(classify(p));if(hist.length>7)hist.shift();
@@ -120,6 +134,7 @@ $('go').onclick=async()=>{$('go').hidden=true;
   catch(e){V.srcObject.getTracks().forEach(t=>t.stop());fail('Não consegui carregar o reconhecimento. Verifique a internet. Detalhe: '+(e.message||e));return}
   loop()}
  $('msg').hidden=true;try{await navigator.wakeLock.request('screen')}catch{}};
+try{log=JSON.parse(sessionStorage.getItem('log')||'[]');drawLog();if(sessionStorage.getItem('volta')){sessionStorage.removeItem('volta');$('go').click()}}catch{}
 const DS=['1 m','1,5 m','2 m'];$('perto').onclick=()=>{dist=DS[(DS.indexOf(dist)+1)%3];$('perto').textContent='Testando a '+dist};
 $('clear').onclick=()=>{log=[];drawLog();$('ta').hidden=true};
 $('copy').onclick=async()=>{const t='Teste de gestos\n'+Object.keys(DEF).map(k=>LAB[k]+' = '+N[k]).join('\n')+`\n\nTotal: ${log.length}, errados: ${log.filter(e=>e.bad).length}\n`+[...log].reverse().map(e=>`${e.h} ${e.d} ${e.t}${e.bad?' [ERRADO]':''}`).join('\n');
