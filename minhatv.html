@@ -39,12 +39,12 @@ input,select{font:inherit;width:100%;min-height:46px;border-radius:8px;border:1p
 <div id="cam"><video id="v" playsinline muted></video><canvas id="c"></canvas><div id="msg"><p id="mt">Toque para começar</p><button class="main" id="go">Ligar a câmera</button></div></div>
 <div id="out" aria-live="polite"><div id="big">Câmera desligada</div><div id="sub">A imagem não sai do iPhone</div><div class="bar"><div id="bp"></div></div></div>
 <p class="st">Vendo: <b id="sg">nenhum</b>. Mão: <b id="sm">não aparece</b>. TV: <b id="stv">ligada</b></p>
-<p class="st">1 dedo: YouTube. 2: See Play. 3: Spotify. 4: Faroeste. Joinha: mudo. Mão aberta: espere as duas linhas. Passe a linha de cima (+) ou de baixo (−) para o volume e mova para os lados para o canal. Mão fechada por 4 segundos: desliga.</p></section>
+<p class="st">1 dedo parado: YouTube. 1 dedo subindo ou descendo: volume. 2: See Play. 3: Spotify. 4: Faroeste. Joinha: mudo. Mão aberta: espere as duas linhas. Passe a linha de cima (+) ou de baixo (−) para o volume e mova para os lados para o canal. Mão fechada por 4 segundos: desliga.</p></section>
 <details class="box" id="cfg"><summary>Configurar a conexão</summary>
 <label for="sens">Sensibilidade do volume e do canal<select id="sens"><option value="baixa">Baixa: precisa mover mais</option><option value="media">Média</option><option value="alta">Alta: basta mover pouco</option></select></label>
 <label for="ip">IP da TV<input id="ip" inputmode="decimal" autocomplete="off" value="192.168.1.14"></label>
 <button type="button" id="grv">Gravar caminho do See Play</button><p class="st" id="cam2"></p>
-<a id="aut" target="_blank" rel="noopener">1. Autorizar no Safari</a><button id="con">2. Conectar à TV</button><p class="st">Versão 4</p></details>
+<a id="aut" target="_blank" rel="noopener">1. Autorizar no Safari</a><button id="con">2. Conectar à TV</button><p class="st">Versão 5</p></details>
 </main>
 <script>
 {
@@ -118,23 +118,26 @@ const fire=(id,now)=>{
 const shift=(dir,now)=>{flash=now+1100;const v=dir=='cima'||dir=='baixo';if(!v||out!==dir){key({cima:'VOLUP',baixo:'VOLDOWN',dir:'CHUP',esq:'CHDOWN'}[dir]);beep(740)}else if(live())raw(dir=='cima'?'VOLUP':'VOLDOWN');
  show({cima:'Aumentando o volume',baixo:'Diminuindo o volume',dir:'Próximo canal',esq:'Canal anterior'}[dir],dir=='cima'||dir=='baixo'?'Mais longe, mais rápido. Volte ao meio para parar':'Volte a mão ao meio')};
 // centro sensivel a inclinar o punho: meio entre a base e a ponta do dedo medio
-const SENS={baixa:1.35,media:1,alta:.72};let sm=null,openAt=0;
+const SENS={baixa:1.35,media:1,alta:.72};let sm=null,openAt=0,modo='',usou=false;
 const step=(p,now)=>{prog=0;if(going||now<pause)return;
- if(!p){if(now-seen>600){reset();sm=null;if(now>flash)show(tv?'Pronto':'TV desligada',tv?'Mostre a mão para a câmera':'Abra a mão por 2 segundos para ligar')}return}
+ if(!p){if(now-seen>600){reset();sm=null;modo='';usou=false;if(now>flash)show(tv?'Pronto':'TV desligada',tv?'Mostre a mão para a câmera':'Abra a mão por 2 segundos para ligar')}return}
  seen=now;hist.push(classify(p));if(hist.length>7)hist.shift();
  const cnt={};hist.forEach(h=>cnt[h]=(cnt[h]||0)+1);const g=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
- const palm=d(p[0],p[9]),c={x:(p[9].x+p[12].x)/2,y:(p[9].y+p[12].y)/2};sm=sm?{x:sm.x+(c.x-sm.x)*.45,y:sm.y+(c.y-sm.y)*.45}:c;
- const sure=cnt[g]>=4,open=sure&&(g=='palma'||g=='d4');if(open)openAt=now;
+ const palm=d(p[0],p[9]),sure=cnt[g]>=4,open=sure&&(g=='palma'||g=='d4'||g=='d1');
+ if(open){const m=g=='d1'?'dedo':'mao';if(m!=modo&&!(out&&now-openAt<900)){modo=m;anchor=still=out=null;sm=null;usou=false}if(m==modo)openAt=now}else if(sure&&!out){usou=false}
+ const c=modo=='dedo'?{x:p[8].x,y:p[8].y}:{x:(p[9].x+p[12].x)/2,y:(p[9].y+p[12].y)/2};sm=sm?{x:sm.x+(c.x-sm.x)*.45,y:sm.y+(c.y-sm.y)*.45}:c;
  const k=SENS[$('sens').value]||1;
  if(tv&&(open||(anchor&&now-openAt<(out?900:350)))){
-  if(!anchor){if(!still||Math.hypot(sm.x-still.x,sm.y-still.y)>palm*.22){still={...sm};stillAt=now}else if(now-stillAt>250){anchor={...sm,r:palm}}}
+  if(!anchor){if(!still||Math.hypot(sm.x-still.x,sm.y-still.y)>palm*.22){still={...sm};stillAt=now}else if(now-stillAt>(modo=='dedo'?350:250)){anchor={...sm,r:palm}}}
   else{const dx=(sm.x-anchor.x)/anchor.r/k,dy=(sm.y-anchor.y)/anchor.r/k,ax=Math.abs(dx),ay=Math.abs(dy);
-   const w=ay>=ax*.8?(ay>.5?(dy<0?'cima':'baixo'):''):(ax>.8?(dx<0?'dir':'esq'):''),vert=w=='cima'||w=='baixo';
-   if(w){if(!out||(vert&&out==w&&now>rep)){shift(w,now);out=w;rep=now+Math.max(90,330-Math.max(0,ay-.5)*340)}else if(vert&&out==w)flash=now+500;cur=null;return g}
-   if(ax<.45&&ay<.32)out=null;else{cur=null;return g}}
+   const w=ay>=ax*.8?(ay>.5?(dy<0?'cima':'baixo'):''):(ax>.8&&modo=='mao'?(dx<0?'dir':'esq'):''),vert=w=='cima'||w=='baixo';
+   if(w){usou=true;if(!out||(vert&&out==w&&now>rep)){shift(w,now);out=w;rep=now+Math.max(90,330-Math.max(0,ay-.5)*340)}else if(vert&&out==w)flash=now+500;cur=null;return g}
+   if(ay<.32&&(ax<.45||modo=='dedo'))out=null;else if(modo!='dedo'||out||usou){cur=null;return g}
+   if(modo=='dedo'&&!out){anchor.x+=(sm.x-anchor.x)*.02;anchor.y+=(sm.y-anchor.y)*.02}}
  }else{anchor=still=out=null}
  if(!sure)return g;
  if(out||now<flash){cur=null;return g}
+ if(tv&&g=='d1'&&usou){cur=null;show('Volume pelo dedo','Suba ou desça. Abaixe a mão para terminar');return g}
  if(tv?g=='palma':g!='palma'){cur=null;show(tv?'Mão aberta':'TV desligada',tv?(anchor?'Suba ou desça a mão: volume. Para os lados: canal':'Segure parada um instante'):'Abra a mão por 2 segundos para ligar');return g}
  if(cur!==g){cur=g;since=now}
  prog=Math.min(1,(now-since)/HOLD[g]);
