@@ -28,17 +28,20 @@ ol{list-style:none;margin:0;padding:0}li{display:flex;gap:10px;align-items:cente
 li button{min-height:44px;font-size:14px;padding:0 10px;flex:none}li.bad span{text-decoration:line-through;color:#ffb3a8}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 </style></head><body><main>
-<h1>Teste de gestos <small style="font-size:15px;font-weight:400;color:var(--soft)">versão 3</small></h1>
+<h1>Teste de gestos <small style="font-size:15px;font-weight:400;color:var(--soft)">versão 4</small></h1>
 <p><a href="tv.html" style="color:var(--sun)">Testar os aplicativos pelos botões</a></p>
 <div id="cam"><video id="v" playsinline muted></video><canvas id="c"></canvas>
 <div id="msg"><p id="mt">A imagem é analisada neste aparelho. Nenhum vídeo é gravado ou enviado.</p><button class="main" id="go">Ligar a câmera</button></div></div>
 <div id="out" aria-live="polite"><div id="big">Câmera desligada</div><div id="sub">Toque em Ligar a câmera</div><div class="bar"><div id="bp"></div></div></div>
 <div id="plano" hidden style="background:var(--deep);border-radius:14px;padding:14px"><p id="pt" style="margin-bottom:10px"></p><form id="pf" method="post" style="margin:0"><button class="main" id="pb" style="width:100%;min-height:68px;font-size:21px"></button></form><button type="button" id="pn" style="width:100%;margin-top:10px">Fazer outro gesto</button></div>
-<div class="st"><span>TV simulada: <b id="stv">ligada</b></span><span>Volume: <b id="svol">12</b></span><span>Gesto visto: <b id="sg">nenhum</b></span><span>Mão: <b id="sm">não aparece</b></span></div>
+<div class="st"><span>TV: <b id="stv">ligada</b></span><span>Gesto visto: <b id="sg">nenhum</b></span><span>Mão: <b id="sm">não aparece</b></span></div>
 <section class="box"><h2>Comandar a TV Samsung</h2>
 <p><label for="real" style="display:flex;gap:12px;align-items:center;min-height:44px;margin:0"><input type="checkbox" id="real" checked style="width:26px;height:26px;flex:none;accent-color:var(--sun)">Abrir os aplicativos na TV de verdade</label></p>
 <label for="ip">IP da TV<input type="text" id="ip" inputmode="decimal" autocomplete="off" value="192.168.1.14"></label>
-<p style="margin-top:10px">Funcionam na TV: 1 dedo, 3 dedos e 4 dedos. Ao abrir um aplicativo, o iPhone mostra a resposta da TV. Toque em voltar para fazer outro gesto.</p></section>
+<p style="margin-top:10px">1, 3 e 4 dedos abrem aplicativos sem conectar. Volume, canal e desligar precisam da conexão abaixo.</p>
+<div class="row"><a id="aut" target="_blank" rel="noopener" style="color:var(--sun);display:inline-flex;align-items:center;min-height:48px">Passo 1: autorizar no Safari</a><button type="button" class="main" id="con">Passo 2: conectar à TV</button></div>
+<p id="cs" role="status" style="margin-top:10px;font-weight:700">TV não conectada</p>
+<div id="keys" class="row" style="display:grid;grid-template-columns:1fr 1fr"></div></section>
 <section class="box"><h2>Nome de cada gesto</h2><p>Mudar o nome aqui não muda o aplicativo que abre na TV.</p><div id="names"></div></section>
 <section class="box"><h2>Como fazer os gestos</h2><p>Mantenha o cotovelo apoiado e a palma virada para a câmera.</p>
 <p style="margin-top:8px"><b>1 a 4 dedos ou joinha:</b> segure por 2 segundos. Nos 4 dedos, dobre bem o polegar.</p>
@@ -61,14 +64,37 @@ try{$('ip').value=localStorage.getItem('ip')||$('ip').value;$('real').checked=lo
 $('ip').oninput=()=>{try{localStorage.setItem('ip',$('ip').value.trim())}catch{}};
 $('real').onchange=()=>{try{localStorage.setItem('real',$('real').checked?'1':'0')}catch{}};
 const okIp=v=>/^(\d{1,3}\.){3}\d{1,3}$/.test(v)&&v.split('.').every(n=>n<=255)&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(v);
-let going=false;
+let going=false,ultimo='';
 const send=id=>{const v=$('ip').value.trim().replace(/,/g,'.');if(!okIp(v))return 'Confira o IP da TV';if(!APP[id])return 'Ainda sem código para abrir na TV';
- going=true;const f=$('pf');f.action='http://'+v+':8001/api/v2/applications/'+APP[id];
+ going=true;ultimo=id;const f=$('pf');f.action='http://'+v+':8001/api/v2/applications/'+APP[id];
  setTimeout(()=>{try{f.submit()}catch{}},700);
  setTimeout(()=>{$('pt').textContent='O gesto foi reconhecido, mas o Safari não deixou o comando sair sozinho. Toque no botão:';$('pb').textContent='Abrir '+(N[id]||LAB[id]);$('plano').hidden=false;show(N[id]||LAB[id],'Toque no botão amarelo abaixo','go');$('plano').scrollIntoView({block:'nearest'});add(LAB[id]+': precisou do botão')},3200);
  return 'Abrindo na TV'};
-addEventListener('pagehide',()=>{if(going)try{sessionStorage.setItem('volta','1')}catch{}});
+addEventListener('pagehide',()=>{if(going)try{sessionStorage.setItem('volta','1');if(ultimo=='d4')sessionStorage.setItem('canal','2555')}catch{}});
 $('pn').onclick=()=>{going=false;$('plano').hidden=true;reset();pause=0;show('Pronto','Mostre a mão para a câmera')};
+// --- conexão completa (teclas do controle) ---
+let ws=null,linked=false,queue=[];
+const tvIp=()=>$('ip').value.trim().replace(/,/g,'.');
+const cs=x=>$('cs').textContent=x;
+const aut=()=>{const v=tvIp();if(okIp(v))$('aut').href='https://'+v+':8002/api/v2/';else $('aut').removeAttribute('href')};aut();$('ip').addEventListener('input',aut);
+const key=k=>{if(!linked||ws.readyState!==1)return false;ws.send(JSON.stringify({method:'ms.remote.control',params:{Cmd:'Click',DataOfCmd:k,Option:'false',TypeOfRemote:'SendRemoteKey'}}));return true};
+const canal=n=>{[...n].forEach((c,i)=>setTimeout(()=>key('KEY_'+c),i*450));setTimeout(()=>key('KEY_ENTER'),n.length*450+200)};
+const connect=()=>{const v=tvIp();if(!okIp(v)){cs('Confira o IP da TV');return}
+ if(ws){ws.onclose=ws.onerror=ws.onmessage=null;ws.close()}linked=false;cs('Conectando. Se a TV perguntar, escolha Permitir');
+ let tk='';try{tk=localStorage.getItem('token-'+v)||''}catch{}
+ let s;try{s=ws=new WebSocket('wss://'+v+':8002/api/v2/channels/samsung.remote.control?name='+encodeURIComponent(btoa('Gestos TV'))+(tk?'&token='+encodeURIComponent(tk):''))}catch(e){cs('O Safari não permitiu a conexão: '+e.name);return}
+ let opened=false,why='';s.onopen=()=>{opened=true;cs('A TV respondeu. Escolha Permitir na tela dela')};
+ s.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
+  if(m.event=='ms.channel.connect'){linked=true;cs('Conectada à TV');if(m.data&&m.data.token)try{localStorage.setItem('token-'+v,m.data.token)}catch{}
+   s.send(JSON.stringify({method:'ms.channel.emit',params:{event:'ed.installedApp.get',to:'host'}}));queue.splice(0).forEach(f=>f());
+   try{const c=sessionStorage.getItem('canal');if(c){sessionStorage.removeItem('canal');setTimeout(()=>canal(c),1200)}}catch{}}
+  else if(m.event=='ms.channel.unauthorized'){why='A TV recusou. Em Conexão, abra o gerenciador de dispositivos da TV, permita Gestos TV e tente de novo';try{localStorage.removeItem('token-'+v)}catch{}}
+  else if(m.event=='ms.channel.timeOut')why='A TV perguntou e ninguém respondeu. Tente de novo e escolha Permitir';
+  else if(m.event=='ed.installedApp.get'&&m.data&&Array.isArray(m.data.data)){const a=m.data.data.find(x=>/see\s*play/i.test(x.name||''));if(a&&/^[\w.-]+$/.test(a.appId)){APP.d2=a.appId;try{localStorage.setItem('seeplay',a.appId)}catch{}cs('Conectada à TV. See Play encontrado')}}};
+ s.onclose=()=>{if(ws!==s)return;const was=linked;linked=false;cs(why||(was?'A conexão caiu. Toque em conectar de novo':opened?'A TV encerrou a conexão. Tente de novo':'Não conectou. Faça o passo 1 e tente de novo'))}};
+$('con').onclick=connect;
+try{const a=localStorage.getItem('seeplay');if(a)APP.d2=a;if(localStorage.getItem('token-'+tvIp()))connect()}catch{}
+for(const[n,f]of[['Volume +',()=>key('KEY_VOLUP')],['Volume −',()=>key('KEY_VOLDOWN')],['Próximo canal',()=>key('KEY_CHUP')],['Canal anterior',()=>key('KEY_CHDOWN')],['Canal 2555',()=>linked&&(canal('2555'),true)],['Ligar ou desligar',()=>key('KEY_POWER')]]){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{if(!f())cs('Primeiro conecte à TV')};$('keys').append(b)}
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 // --- reconhecimento ---
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,(a.z||0)-(b.z||0));
@@ -85,13 +111,14 @@ const add=t=>{log.unshift({t,h:new Date().toLocaleTimeString('pt-BR'),d:dist,bad
 const drawLog=()=>{try{sessionStorage.setItem('log',JSON.stringify(log))}catch{}$('log').replaceChildren(...log.map(e=>{const l=document.createElement('li'),s=document.createElement('span'),b=document.createElement('button');s.textContent=`${e.t} (${e.d}, ${e.h})`;b.textContent=e.bad?'Desmarcar':'Saiu errado';l.className=e.bad?'bad':'';b.onclick=()=>{e.bad=!e.bad;drawLog()};l.append(s,b);return l}))};
 const reset=()=>{cur=null;since=0;hist=[];anchor=still=out=null;prog=0};
 const fire=(id,now)=>{
- if(id=='palma'){tv=true;pause=now+2000;show('Ligando a TV','Já pode escolher','go');beep(660,880);add('Mão aberta: ligar')}
- else if(id=='punho'){tv=false;pause=now+2000;show('TV desligada','Abra a mão por 2 segundos para ligar','off');beep(440,294);add('Mão fechada: desligar')}
+ if(id=='palma'){tv=true;if($('real').checked&&!key('KEY_POWER')){queue=[()=>key('KEY_POWER')];connect()}pause=now+2000;show('Ligando a TV','Já pode escolher','go');beep(660,880);add('Mão aberta: ligar')}
+ else if(id=='punho'){tv=false;if($('real').checked)key('KEY_POWER');pause=now+2000;show('TV desligada','Abra a mão por 2 segundos para ligar','off');beep(440,294);add('Mão fechada: desligar')}
  else{pause=now+PAUSE;show(N[id]||LAB[id],$('real').checked?send(id):'Só teste: a TV não muda','go');beep(880,1175);add(LAB[id]+': '+(N[id]||'sem nome'))}
  reset()};
-const shift=(dir,now)=>{flash=now+1100;
- if(dir=='cima'||dir=='baixo'){const first=out!==dir;vol=Math.max(0,Math.min(30,vol+(dir=='cima'?1:-1)));show('Volume '+vol,dir=='cima'?'Aumentando':'Diminuindo');if(first){beep(740);add(dir=='cima'?'Para cima: volume':'Para baixo: volume')}}
- else{show(dir=='dir'?'Próximo canal':'Canal anterior','Volte a mão ao círculo');beep(740);add(dir=='dir'?'Para a direita: próximo':'Para a esquerda: anterior')}};
+const KEYS={cima:'KEY_VOLUP',baixo:'KEY_VOLDOWN',dir:'KEY_CHUP',esq:'KEY_CHDOWN'};
+const shift=(dir,now)=>{flash=now+1100;const real=$('real').checked,sent=real&&key(KEYS[dir]),nota=real?(sent?'Enviado para a TV':'TV não conectada'):'Só teste';
+ if(dir=='cima'||dir=='baixo'){const first=out!==dir;vol=Math.max(0,Math.min(30,vol+(dir=='cima'?1:-1)));show(dir=='cima'?'Aumentando o volume':'Diminuindo o volume',nota);if(first){beep(740);add(dir=='cima'?'Para cima: volume':'Para baixo: volume')}}
+ else{show(dir=='dir'?'Próximo canal':'Canal anterior',nota);beep(740);add(dir=='dir'?'Para a direita: próximo':'Para a esquerda: anterior')}};
 // p: 21 pontos com x já corrigido pela proporção; x cresce para a esquerda dele
 const step=(p,now)=>{prog=0;if(going)return;
  if(now<pause){if(p)prog=0;return}
@@ -125,7 +152,7 @@ const loop=()=>{requestAnimationFrame(loop);if(!H||V.readyState<2||V.currentTime
  const g=step(q,now);X.clearRect(0,0,w,h);
  if(q){X.strokeStyle='#5dcaa5';X.fillStyle='#fff';X.lineWidth=h/120;X.beginPath();for(const[a,b]of LK){X.moveTo(q[a].x*h,q[a].y*h);X.lineTo(q[b].x*h,q[b].y*h)}X.stroke();for(const p of q){X.beginPath();X.arc(p.x*h,p.y*h,h/110,0,7);X.fill()}}
  if(anchor){X.strokeStyle='#ffd23f';X.lineWidth=h/90;X.beginPath();X.arc(anchor.x*h,anchor.y*h,anchor.r*h*.45,0,7);X.stroke()}
- $('bp').style.width=prog*100+'%';$('sg').textContent=g?LAB[g]:q?'...':'nenhum';$('stv').textContent=tv?'ligada':'desligada';$('svol').textContent=vol;
+ $('bp').style.width=prog*100+'%';$('sg').textContent=g?LAB[g]:q?'...':'nenhum';$('stv').textContent=tv?'ligada':'desligada';
  const s=q&&d(q[0],q[9]);$('sm').textContent=!q?'não aparece':s<.07?'muito longe':s>.45?'perto demais':'bom tamanho'};
 $('go').onclick=async()=>{$('go').hidden=true;
  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
