@@ -46,7 +46,7 @@ input,select{font:inherit;width:100%;min-height:46px;border-radius:8px;border:1p
 <label for="sens">Sensibilidade do volume e do canal<select id="sens"><option value="baixa">Baixa: movimento maior</option><option value="media">Média</option><option value="alta">Alta: movimento menor</option></select></label>
 <label for="ip">IP da TV<input id="ip" inputmode="decimal" autocomplete="off" value="192.168.1.14"></label>
 <button type="button" id="grv">Gravar caminho do See Play</button><p class="st" id="cam2"></p>
-<a id="aut" target="_blank" rel="noopener">1. Autorizar no Safari</a><button id="con">2. Conectar à TV</button><p class="st" id="ver">Versão 7</p></details>
+<a id="aut" target="_blank" rel="noopener">1. Autorizar no Safari</a><button id="con">2. Conectar à TV</button><p class="st" id="ver">Versão 8</p></details>
 </main>
 <script>
 {
@@ -102,8 +102,9 @@ if(ls('token-'+tvIp()))connect();else $('cfg').open=true;
 // --- atualização automática ---
 const VER=+$('ver').textContent.replace(/\D/g,'');let vendo=0;
 const novo=async()=>{if(Date.now()-vendo<30000||rec||!$('gs').hidden)return;vendo=Date.now();
- try{const x=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),m=x.match(/id="ver">Versão (\d+)</);
-  if(m&&+m[1]>VER&&!rec&&$('gs').hidden&&new URLSearchParams(location.search).get('v')!==m[1])location.replace(location.pathname+'?v='+m[1])}catch{}};
+ try{const x=await (await fetch('minhatv.html?t='+Date.now(),{cache:'no-store'})).text(),m=x.match(/id="ver">Versão (\d+)</);
+  if(m&&+m[1]>VER&&!rec&&$('gs').hidden)  {let ja='';try{ja=sessionStorage.getItem('upd');sessionStorage.setItem('upd',m[1])}catch{}if(ja!==m[1])location.replace('abrir.html')}}catch{}};
+try{if(location.protocol==='https:')history.replaceState(null,'','abrir.html')}catch{}
 novo();document.addEventListener('visibilitychange',()=>{if(!document.hidden)novo()});
 // --- gestos ---
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,(a.z||0)-(b.z||0));
