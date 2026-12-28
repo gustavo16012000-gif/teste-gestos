@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Testar a TV Samsung</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<style>
+:root{color-scheme:dark;--bg:#12514f;--deep:#0b3837;--ink:#f3fbf8;--soft:#b9dcd5;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Verdana,-apple-system,sans-serif}
+main{max-width:560px;margin:auto;padding:18px 16px 48px;display:grid;gap:16px}
+h1{font-size:27px;line-height:1.1;margin:0}p{margin:0}
+label{display:block;background:var(--deep);border-radius:14px;padding:14px}
+input{font:inherit;width:100%;min-height:48px;margin-top:6px;border-radius:8px;border:1px solid #2f7a75;background:#0a2c2b;color:var(--ink);padding:0 12px}
+form{margin:0}
+button{font:inherit;font-weight:700;font-size:21px;width:100%;min-height:68px;border:0;border-radius:14px;background:var(--sun);color:#14302f}
+button small{display:block;font-size:14px;font-weight:400}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#bts{display:grid;gap:12px}#err{color:#ffc9bf}.s{color:var(--soft);font-size:16px}a{color:var(--sun)}
+</style></head><body><main>
+<h1>Testar a TV Samsung</h1>
+<p>Deixe a TV ligada e o iPhone no mesmo Wi-Fi. Toque em um botão e veja se o aplicativo abre na TV.</p>
+<label for="ip">Endereço IP da TV<input id="ip" inputmode="decimal" autocomplete="off" value="192.168.1.14"></label>
+<p id="err" role="alert"></p>
+<div id="bts"></div>
+<p class="s">Depois de cada toque, o iPhone mostra a resposta da TV. Se avisar que o envio não é seguro, pode continuar: o comando vai só para a sua TV. Toque em voltar para testar o próximo.</p>
+<p><a href="index.html">Ir para o teste de gestos</a></p>
+</main>
+<script>
+{
+const A=[['YouTube','111299001912','1 dedo'],['Spotify','3201606009684','3 dedos'],['TV Plus, opção 1','HEPsqFNie0.tvplusstandalone','4 dedos'],['TV Plus, opção 2','3202405035480','4 dedos']];
+const ip=document.getElementById('ip'),err=document.getElementById('err');
+try{ip.value=localStorage.getItem('ip')||ip.value}catch{}
+// só aceita endereços de rede doméstica
+const ok=v=>/^(\d{1,3}\.){3}\d{1,3}$/.test(v)&&v.split('.').every(n=>n<=255)&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(v);
+for(const[n,id,g]of A){const f=document.createElement('form'),b=document.createElement('button'),s=document.createElement('small');f.method='post';b.textContent=n;s.textContent=g;b.append(s);f.append(b);
+ f.onsubmit=e=>{const v=ip.value.trim().replace(/,/g,'.');if(!ok(v)){e.preventDefault();err.textContent='Confira o endereço IP. Ele deve ser parecido com 192.168.1.14.';ip.focus();return}
+  err.textContent='';try{localStorage.setItem('ip',v)}catch{}f.action='http://'+v+':8001/api/v2/applications/'+id};
+ document.getElementById('bts').append(f)}
+}
+</script></body></html>
