@@ -42,7 +42,8 @@ input{font:inherit;width:100%;min-height:46px;border-radius:8px;border:1px solid
 <p class="st">1 dedo: YouTube. 2: See Play. 3: Spotify. 4: Faroeste. Joinha: mudo. Mão aberta parada e depois para cima, baixo ou lados: volume e canal. Mão fechada por 4 segundos: desliga.</p></section>
 <details class="box" id="cfg"><summary>Configurar a conexão</summary>
 <label for="ip">IP da TV<input id="ip" inputmode="decimal" autocomplete="off" value="192.168.1.14"></label>
-<a id="aut" target="_blank" rel="noopener">1. Autorizar no Safari</a><button id="con">2. Conectar à TV</button></details>
+<label for="pos">See Play: quantas vezes apertar ▶ a partir do primeiro aplicativo do Início<input id="pos" type="number" inputmode="numeric" min="0" max="12" value="1"></label>
+<a id="aut" target="_blank" rel="noopener">1. Autorizar no Safari</a><button id="con">2. Conectar à TV</button><p class="st">Versão 2</p></details>
 </main>
 <script>
 {
@@ -54,6 +55,7 @@ $('ip').value=ls('ip')||$('ip').value;
 const okIp=v=>/^(\d{1,3}\.){3}\d{1,3}$/.test(v)&&v.split('.').every(n=>n<=255)&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(v);
 const tvIp=()=>$('ip').value.trim().replace(/,/g,'.');
 const aut=()=>{const v=tvIp();if(okIp(v)){$('aut').href='https://'+v+':8002/api/v2/';ls('ip',v)}else $('aut').removeAttribute('href')};aut();$('ip').oninput=aut;
+{const x=ls('seepos');if(x!==null&&x!=='')$('pos').value=x}$('pos').oninput=()=>ls('seepos',$('pos').value);
 // --- conexão ---
 let ws=null,linked=false,busy=false,queue=[],tv=true,chT=[];
 const cs=(x,ok)=>{$('cs').textContent=x;$('cs').className=ok?'ok':''};
@@ -76,7 +78,9 @@ const run=f=>{if(live())f();else{if(queue.length<3)queue.push(f);connect()}};
 const stopCh=()=>{chT.forEach(clearTimeout);chT=[]};
 const key=k=>{stopCh();run(()=>raw(k))};
 const canal=(n,t)=>{[...n,'ENTER'].forEach((c,i)=>chT.push(setTimeout(()=>{if(live())raw(c)},t+i*450)))};
-const open=id=>{stopCh();if(!APP[id]){cs('A TV não informou o código do '+N[id]);return false}
+const passos=()=>Math.max(0,Math.min(12,parseInt($('pos').value,10)||0));
+const caminho=()=>run(()=>{stopCh();raw('HOME');const n=passos();for(let i=0;i<n;i++)chT.push(setTimeout(()=>{if(live())raw('RIGHT')},3000+i*600));chT.push(setTimeout(()=>{if(live())raw('ENTER')},3400+n*600));cs('Indo até o See Play',true)});
+const open=id=>{stopCh();if(id=='d2'&&!APP.d2){caminho();return true}
  const v=tvIp();if(!okIp(v)){$('cfg').open=true;return false}
  fetch('https://'+v+':8002/api/v2/applications/'+APP[id],{method:'POST',mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer'}).then(()=>{cs('Abrindo '+N[id],true);if(id=='d4')run(()=>canal('2555',6000))}).catch(()=>{cs('Não abriu. Veja se a TV está ligada ou autorize de novo');$('cfg').open=true});return true};
 const power=()=>{const on=tv;key('POWER');setTv(!on)};
