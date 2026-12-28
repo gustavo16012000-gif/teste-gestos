@@ -42,8 +42,8 @@ input{font:inherit;width:100%;min-height:46px;border-radius:8px;border:1px solid
 <p class="st">1 dedo: YouTube. 2: See Play. 3: Spotify. 4: Faroeste. Joinha: mudo. Mão aberta parada e depois para cima, baixo ou lados: volume e canal. Mão fechada por 4 segundos: desliga.</p></section>
 <details class="box" id="cfg"><summary>Configurar a conexão</summary>
 <label for="ip">IP da TV<input id="ip" inputmode="decimal" autocomplete="off" value="192.168.1.14"></label>
-<label for="pos">See Play: quantas vezes apertar ▶ a partir do primeiro aplicativo do Início<input id="pos" type="number" inputmode="numeric" min="0" max="12" value="1"></label>
-<a id="aut" target="_blank" rel="noopener">1. Autorizar no Safari</a><button id="con">2. Conectar à TV</button><p class="st">Versão 2</p></details>
+<button type="button" id="grv">Gravar caminho do See Play</button><p class="st" id="cam2"></p>
+<a id="aut" target="_blank" rel="noopener">1. Autorizar no Safari</a><button id="con">2. Conectar à TV</button><p class="st">Versão 3</p></details>
 </main>
 <script>
 {
@@ -55,7 +55,8 @@ $('ip').value=ls('ip')||$('ip').value;
 const okIp=v=>/^(\d{1,3}\.){3}\d{1,3}$/.test(v)&&v.split('.').every(n=>n<=255)&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(v);
 const tvIp=()=>$('ip').value.trim().replace(/,/g,'.');
 const aut=()=>{const v=tvIp();if(okIp(v)){$('aut').href='https://'+v+':8002/api/v2/';ls('ip',v)}else $('aut').removeAttribute('href')};aut();$('ip').oninput=aut;
-{const x=ls('seepos');if(x!==null&&x!=='')$('pos').value=x}$('pos').oninput=()=>ls('seepos',$('pos').value);
+const SETA={UP:'▲',DOWN:'▼',LEFT:'◀',RIGHT:'▶'};let rec=null,rota=(ls('seerota')||'RIGHT,RIGHT,RIGHT').split(',').filter(k=>SETA[k]);
+const verRota=()=>$('cam2').textContent=rec?'Gravando: Início '+rec.map(k=>SETA[k]).join(' ')+'. Use as setas até o See Play e toque em OK':'Caminho atual: Início '+rota.map(k=>SETA[k]).join(' ')+' OK';verRota();
 // --- conexão ---
 let ws=null,linked=false,busy=false,queue=[],tv=true,chT=[];
 const cs=(x,ok)=>{$('cs').textContent=x;$('cs').className=ok?'ok':''};
@@ -78,17 +79,21 @@ const run=f=>{if(live())f();else{if(queue.length<3)queue.push(f);connect()}};
 const stopCh=()=>{chT.forEach(clearTimeout);chT=[]};
 const key=k=>{stopCh();run(()=>raw(k))};
 const canal=(n,t)=>{[...n,'ENTER'].forEach((c,i)=>chT.push(setTimeout(()=>{if(live())raw(c)},t+i*450)))};
-const passos=()=>Math.max(0,Math.min(12,parseInt($('pos').value,10)||0));
-const caminho=()=>run(()=>{stopCh();raw('HOME');const n=passos();for(let i=0;i<n;i++)chT.push(setTimeout(()=>{if(live())raw('RIGHT')},3000+i*600));chT.push(setTimeout(()=>{if(live())raw('ENTER')},3400+n*600));cs('Indo até o See Play',true)});
-const open=id=>{stopCh();if(id=='d2'&&!APP.d2){caminho();return true}
+const caminho=()=>run(()=>{stopCh();raw('HOME');rota.forEach((k,i)=>chT.push(setTimeout(()=>{if(live())raw(k)},3500+i*750)));chT.push(setTimeout(()=>{if(live())raw('ENTER')},4000+rota.length*750));cs('Indo até o See Play. Aguarde',true)});
+const gravar=()=>{if(rec){rec=null;$('grv').textContent='Gravar caminho do See Play';cs('Gravação cancelada',live());verRota();return}
+ rec=[];$('grv').textContent='Cancelar gravação';stopCh();run(()=>raw('HOME'));cs('Gravando: use as setas até o See Play e toque em OK',true);verRota();scrollTo({top:0})};
+$('grv').onclick=gravar;
+const nota=k=>{if(!rec)return;if(SETA[k]){if(rec.length<20)rec.push(k);cs('Gravando: '+rec.map(x=>SETA[x]).join(' '),true);verRota()}
+ else if(k=='ENTER'){rota=rec;rec=null;ls('seerota',rota.join(','));$('grv').textContent='Gravar caminho do See Play';cs('Caminho salvo',true);verRota()}};
+const open=id=>{stopCh();if(rec){cs('Termine a gravação primeiro',true);return false}if(id=='d2'&&!APP.d2){caminho();return true}
  const v=tvIp();if(!okIp(v)){$('cfg').open=true;return false}
  fetch('https://'+v+':8002/api/v2/applications/'+APP[id],{method:'POST',mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer'}).then(()=>{cs('Abrindo '+N[id],true);if(id=='d4')run(()=>canal('2555',6000))}).catch(()=>{cs('Não abriu. Veja se a TV está ligada ou autorize de novo');$('cfg').open=true});return true};
 const power=()=>{const on=tv;key('POWER');setTv(!on)};
 $('con').onclick=connect;$('pw').onclick=power;
 $('apps').append(...['d1','d2','d3','d4'].map(k=>{const b=document.createElement('button');b.textContent=N[k];b.onclick=()=>open(k);return b}));
 document.querySelectorAll('[data-k]').forEach(b=>{let t=0,q=0;const off=()=>{clearTimeout(q);clearInterval(t)};
- if('r' in b.dataset){b.onpointerdown=()=>{off();key(b.dataset.k);q=setTimeout(()=>t=setInterval(()=>{if(live())raw(b.dataset.k)},180),450)};b.onpointerup=b.onpointercancel=b.onpointerleave=off;b.onclick=e=>{if(e.detail===0)key(b.dataset.k)};b.oncontextmenu=e=>e.preventDefault()}
- else b.onclick=()=>key(b.dataset.k)});
+ if('r' in b.dataset){b.onpointerdown=()=>{off();key(b.dataset.k);nota(b.dataset.k);if(rec)return;q=setTimeout(()=>t=setInterval(()=>{if(live())raw(b.dataset.k)},180),450)};b.onpointerup=b.onpointercancel=b.onpointerleave=off;b.onclick=e=>{if(e.detail===0){key(b.dataset.k);nota(b.dataset.k)}};b.oncontextmenu=e=>e.preventDefault()}
+ else b.onclick=()=>{key(b.dataset.k);nota(b.dataset.k)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!live()&&ls('token-'+tvIp()))connect()});
 if(ls('token-'+tvIp()))connect();else $('cfg').open=true;
 // --- gestos ---
