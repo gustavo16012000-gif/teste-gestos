@@ -28,11 +28,12 @@ ol{list-style:none;margin:0;padding:0}li{display:flex;gap:10px;align-items:cente
 li button{min-height:44px;font-size:14px;padding:0 10px;flex:none}li.bad span{text-decoration:line-through;color:#ffb3a8}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 </style></head><body><main>
-<h1>Teste de gestos</h1>
+<h1>Teste de gestos <small style="font-size:15px;font-weight:400;color:var(--soft)">versão 3</small></h1>
 <p><a href="tv.html" style="color:var(--sun)">Testar os aplicativos pelos botões</a></p>
 <div id="cam"><video id="v" playsinline muted></video><canvas id="c"></canvas>
 <div id="msg"><p id="mt">A imagem é analisada neste aparelho. Nenhum vídeo é gravado ou enviado.</p><button class="main" id="go">Ligar a câmera</button></div></div>
 <div id="out" aria-live="polite"><div id="big">Câmera desligada</div><div id="sub">Toque em Ligar a câmera</div><div class="bar"><div id="bp"></div></div></div>
+<div id="plano" hidden style="background:var(--deep);border-radius:14px;padding:14px"><p id="pt" style="margin-bottom:10px"></p><form id="pf" method="post" style="margin:0"><button class="main" id="pb" style="width:100%;min-height:68px;font-size:21px"></button></form><button type="button" id="pn" style="width:100%;margin-top:10px">Fazer outro gesto</button></div>
 <div class="st"><span>TV simulada: <b id="stv">ligada</b></span><span>Volume: <b id="svol">12</b></span><span>Gesto visto: <b id="sg">nenhum</b></span><span>Mão: <b id="sm">não aparece</b></span></div>
 <section class="box"><h2>Comandar a TV Samsung</h2>
 <p><label for="real" style="display:flex;gap:12px;align-items:center;min-height:44px;margin:0"><input type="checkbox" id="real" checked style="width:26px;height:26px;flex:none;accent-color:var(--sun)">Abrir os aplicativos na TV de verdade</label></p>
@@ -62,7 +63,12 @@ $('real').onchange=()=>{try{localStorage.setItem('real',$('real').checked?'1':'0
 const okIp=v=>/^(\d{1,3}\.){3}\d{1,3}$/.test(v)&&v.split('.').every(n=>n<=255)&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(v);
 let going=false;
 const send=id=>{const v=$('ip').value.trim().replace(/,/g,'.');if(!okIp(v))return 'Confira o IP da TV';if(!APP[id])return 'Ainda sem código para abrir na TV';
- going=true;setTimeout(()=>{try{sessionStorage.setItem('volta','1')}catch{}const f=document.createElement('form');f.method='post';f.action='http://'+v+':8001/api/v2/applications/'+APP[id];document.body.append(f);f.submit()},900);return 'Abrindo na TV'};
+ going=true;const f=$('pf');f.action='http://'+v+':8001/api/v2/applications/'+APP[id];
+ setTimeout(()=>{try{f.submit()}catch{}},700);
+ setTimeout(()=>{$('pt').textContent='O gesto foi reconhecido, mas o Safari não deixou o comando sair sozinho. Toque no botão:';$('pb').textContent='Abrir '+(N[id]||LAB[id]);$('plano').hidden=false;show(N[id]||LAB[id],'Toque no botão amarelo abaixo','go');$('plano').scrollIntoView({block:'nearest'});add(LAB[id]+': precisou do botão')},3200);
+ return 'Abrindo na TV'};
+addEventListener('pagehide',()=>{if(going)try{sessionStorage.setItem('volta','1')}catch{}});
+$('pn').onclick=()=>{going=false;$('plano').hidden=true;reset();pause=0;show('Pronto','Mostre a mão para a câmera')};
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 // --- reconhecimento ---
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,(a.z||0)-(b.z||0));
