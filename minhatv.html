@@ -44,7 +44,7 @@ input,select{font:inherit;width:100%;min-height:46px;border-radius:8px;border:1p
 <label for="sens">Sensibilidade do volume e do canal<select id="sens"><option value="baixa">Baixa: precisa mover mais</option><option value="media">Média</option><option value="alta">Alta: basta mover pouco</option></select></label>
 <label for="ip">IP da TV<input id="ip" inputmode="decimal" autocomplete="off" value="192.168.1.14"></label>
 <button type="button" id="grv">Gravar caminho do See Play</button><p class="st" id="cam2"></p>
-<a id="aut" target="_blank" rel="noopener">1. Autorizar no Safari</a><button id="con">2. Conectar à TV</button><p class="st">Versão 5</p></details>
+<a id="aut" target="_blank" rel="noopener">1. Autorizar no Safari</a><button id="con">2. Conectar à TV</button><p class="st" id="ver">Versão 6</p></details>
 </main>
 <script>
 {
@@ -97,6 +97,12 @@ document.querySelectorAll('[data-k]').forEach(b=>{let t=0,q=0;const off=()=>{cle
  else b.onclick=()=>{key(b.dataset.k);nota(b.dataset.k)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!live()&&ls('token-'+tvIp()))connect()});
 if(ls('token-'+tvIp()))connect();else $('cfg').open=true;
+// --- atualização automática ---
+const VER=+$('ver').textContent.replace(/\D/g,'');let vendo=0;
+const novo=async()=>{if(Date.now()-vendo<30000||rec||!$('gs').hidden)return;vendo=Date.now();
+ try{const x=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),m=x.match(/id="ver">Versão (\d+)</);
+  if(m&&+m[1]>VER&&!rec&&$('gs').hidden&&new URLSearchParams(location.search).get('v')!==m[1])location.replace(location.pathname+'?v='+m[1])}catch{}};
+novo();document.addEventListener('visibilitychange',()=>{if(!document.hidden)novo()});
 // --- gestos ---
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,(a.z||0)-(b.z||0));
 const ang=(a,b,c)=>{const u=[a.x-b.x,a.y-b.y,(a.z||0)-(b.z||0)],v=[c.x-b.x,c.y-b.y,(c.z||0)-(b.z||0)];return Math.acos(Math.max(-1,Math.min(1,(u[0]*v[0]+u[1]*v[1]+u[2]*v[2])/(Math.hypot(...u)*Math.hypot(...v)||1))))*57.3};
