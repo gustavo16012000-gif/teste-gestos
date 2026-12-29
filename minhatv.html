@@ -19,9 +19,13 @@ header{display:flex;align-items:center;gap:12px}header div{flex:1}#cs{font-size:
 .pad{display:grid;grid-template-columns:72px 1fr 72px;gap:12px}.col{background:var(--deep);border-radius:18px;display:grid;grid-template-rows:1fr auto 1fr;text-align:center;overflow:hidden}
 .col button{background:none;border-radius:0;font-size:30px;min-height:64px}.col button:active{background:#0d8f85}.col span{font-size:14px;color:var(--soft)}
 .dir{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.dir button{font-size:20px}.dir #ok{background:var(--sun);color:#14302f}
-#vo{position:fixed;inset:0;z-index:9;background:#0b3837;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));display:grid;grid-template-rows:auto 1fr 1fr auto auto;gap:12px}
-#vm{text-align:center;font-size:24px;font-weight:700}#vo .g{font-size:min(30vw,130px);line-height:1;border-radius:26px}#vo [data-v=VOLUP]{background:var(--sun);color:#14302f}#vo [data-v=VOLDOWN]{background:#f3fbf8;color:#14302f}#vo .g:active{background:#5ff0e0}
-.n{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.n button{min-height:84px;font-size:24px}#fx{background:none;color:var(--soft);font-weight:400}
+#vo{position:fixed;inset:0;z-index:9;background:#0a1f1f;padding:max(10px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom));display:grid;grid-template-rows:auto 1fr minmax(96px,20%) auto;gap:10px;touch-action:manipulation}
+#vm{text-align:center;font-size:26px;font-weight:700;line-height:1.2;min-height:32px}#vo button:active{filter:brightness(1.25)}
+.t{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px}.t button{border-radius:24px;display:grid;place-content:center;justify-items:center;color:#fff;border:5px solid transparent;font-size:clamp(20px,6vw,34px);line-height:1.1}.t b{font-size:clamp(72px,24vmin,170px);line-height:.95}
+.t button:nth-child(1){background:#c4161c}.t button:nth-child(2){background:#1557b0}.t button:nth-child(3){background:#137a3a}.t button:nth-child(4){background:#a34a00}.t button.sel{border-color:#fff}#vo.oc .t button:not(.sel){opacity:.35}
+.vv{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}.vv span{align-self:center;font-size:20px;font-weight:700}.vv button{background:var(--sun);color:#10302f;border-radius:22px}.vv b{font-size:76px;line-height:.8}
+.pe{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pe button{background:none;color:var(--soft);font-weight:400;font-size:15px;min-height:46px}
+@media(orientation:landscape){#vo{grid-template-columns:1fr minmax(130px,24%);grid-template-rows:auto 1fr auto}#vm{grid-column:1/-1}.pe{grid-column:1/-1}.vv{grid-template-columns:1fr;grid-template-rows:1fr auto 1fr;text-align:center}.vv button:first-child{order:3}.vv span{order:2}}
 .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .box{background:var(--deep);border-radius:16px;padding:14px;display:grid;gap:10px}summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
 input,select{font:inherit;width:100%;min-height:46px;border-radius:8px;border:1px solid #2f7a75;background:#0a2c2b;color:var(--ink);padding:0 12px}a{color:var(--sun);display:inline-flex;align-items:center;min-height:44px}
@@ -44,7 +48,7 @@ input,select{font:inherit;width:100%;min-height:46px;border-radius:8px;border:1p
 <div id="out" aria-live="polite"><div id="big">Câmera desligada</div><div id="sub">A imagem não sai do iPhone</div><div class="bar"><div id="bp"></div></div></div>
 <p class="st">Vendo: <b id="sg">nenhum</b>. Mão: <b id="sm">não aparece</b>. TV: <b id="stv">ligada</b></p>
 <p class="st"><b>Mão parada:</b> polegar para cima aumenta e para baixo diminui o volume. 1 dedo: YouTube. 2: See Play. 3: Spotify. 4: Faroeste. Mão fechada por 4 segundos: desliga.<br><b>Canal:</b> deixe a mão aberta e parada até liberar e depois passe para o lado.</p></section>
-<button id="abv">Botões grandes</button>
+<button id="abv">Tela do Vô</button>
 <details class="box" id="cfg"><summary>Configurar a conexão</summary>
 <label for="area">Área lida pela câmera<select id="area"><option value="pequena">Pequena</option><option value="media">Média</option><option value="grande">Imagem inteira</option></select></label>
 <label for="sens">Sensibilidade ao passar a mão (canal)<select id="sens"><option value="baixa">Baixa: movimento maior</option><option value="media">Média</option><option value="alta">Alta: movimento menor</option></select></label>
@@ -52,12 +56,12 @@ input,select{font:inherit;width:100%;min-height:46px;border-radius:8px;border:1p
 <label for="lim">Limite do volume por vez<select id="lim"><option value="5">5 pontos</option><option value="10">10 pontos</option><option value="15">15 pontos</option></select></label>
 <label for="ip">IP da TV<input id="ip" inputmode="decimal" autocomplete="off" value="192.168.1.14"></label>
 <button type="button" id="grv">Gravar caminho do See Play</button><p class="st" id="cam2"></p>
-<a id="aut" target="_blank" rel="noopener">1. Autorizar no Safari</a><button id="con">2. Conectar à TV</button><p class="st" id="ver">Versão 11</p></details>
+<a id="aut" target="_blank" rel="noopener">1. Autorizar no Safari</a><button id="con">2. Conectar à TV</button><p class="st" id="ver">Versão 12</p></details>
 </main>
-<div id="vo" hidden><p id="vm" role="status">Volume</p>
-<button class="g" data-v="VOLUP" aria-label="Aumentar volume">+</button><button class="g" data-v="VOLDOWN" aria-label="Diminuir volume">−</button>
-<div class="n"><button data-n="8">Baixo</button><button data-n="15">Médio</button><button data-n="22">Alto</button></div>
-<button id="fx">Segure para sair</button></div>
+<div id="vo" hidden><p id="vm" role="status">Escolha</p>
+<div class="t" id="nt"></div>
+<div class="vv"><button data-v="VOLDOWN" aria-label="Diminuir volume"><b>−</b></button><span>Volume</span><button data-v="VOLUP" aria-label="Aumentar volume"><b>+</b></button></div>
+<div class="pe"><button id="fd">Segure para desligar a TV</button><button id="fx">Segure para sair</button></div></div>
 <script>
 {
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch{return null}};
@@ -71,7 +75,7 @@ const aut=()=>{const v=tvIp();if(okIp(v)){$('aut').href='https://'+v+':8002/api/
 const SETA={UP:'▲',DOWN:'▼',LEFT:'◀',RIGHT:'▶'};let rec=null,rota=(ls('seerota')||'RIGHT,RIGHT,RIGHT').split(',').filter(k=>SETA[k]);
 const verRota=()=>$('cam2').textContent=rec?'Gravando: Início '+rec.map(k=>SETA[k]).join(' ')+'. Use as setas até o See Play e toque em OK':'Caminho atual: Início '+rota.map(k=>SETA[k]).join(' ')+' OK';verRota();
 // --- conexão ---
-let ws=null,linked=false,busy=false,queue=[],tv=true,chT=[];
+let aviso=()=>{},ws=null,linked=false,busy=false,queue=[],tv=true,chT=[];
 const cs=(x,ok)=>{$('cs').textContent=x;$('cs').className=ok?'ok':''};
 const setTv=b=>{tv=b;$('pw').textContent=b?'Desligar':'Ligar'};setTv(true);
 const raw=k=>ws.send(JSON.stringify({method:'ms.remote.control',params:{Cmd:'Click',DataOfCmd:'KEY_'+k,Option:'false',TypeOfRemote:'SendRemoteKey'}}));
@@ -100,30 +104,36 @@ const nota=k=>{if(!rec)return;if(SETA[k]){if(rec.length<20)rec.push(k);cs('Grava
  else if(k=='ENTER'){rota=rec;rec=null;ls('seerota',rota.join(','));$('grv').textContent='Gravar caminho do See Play';cs('Caminho salvo',true);verRota()}};
 const open=id=>{stopCh();if(rec){cs('Termine a gravação primeiro',true);return false}if(id=='d2'&&!APP.d2){caminho();return true}
  const v=tvIp();if(!okIp(v)){$('cfg').open=true;return false}
- fetch('https://'+v+':8002/api/v2/applications/'+APP[id],{method:'POST',mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer'}).then(()=>{cs('Abrindo '+N[id],true);if(id=='d4')run(()=>canal('2555',6000))}).catch(()=>{cs('Não abriu. Veja se a TV está ligada ou autorize de novo');$('cfg').open=true});return true};
+ fetch('https://'+v+':8002/api/v2/applications/'+APP[id],{method:'POST',mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer'}).then(()=>{cs('Abrindo '+N[id],true);if(id=='d4')run(()=>canal('2555',6000))}).catch(()=>{aviso('Não abriu. A TV está ligada?');cs('Não abriu. Veja se a TV está ligada ou autorize de novo');$('cfg').open=true});return true};
 const power=()=>{const on=tv;key('POWER');setTv(!on)};
 $('con').onclick=connect;$('pw').onclick=power;
 $('apps').append(...['d1','d2','d3','d4'].map(k=>{const b=document.createElement('button');b.textContent=N[k];b.onclick=()=>open(k);return b}));
 document.querySelectorAll('[data-k]').forEach(b=>{let t=0,q=0;const off=()=>{clearTimeout(q);clearInterval(t)};
  if('r' in b.dataset){b.onpointerdown=()=>{off();key(b.dataset.k);nota(b.dataset.k);if(rec)return;q=setTimeout(()=>t=setInterval(()=>{if(live())raw(b.dataset.k)},180),450)};b.onpointerup=b.onpointercancel=b.onpointerleave=off;b.onclick=e=>{if(e.detail===0){key(b.dataset.k);nota(b.dataset.k)}};b.oncontextmenu=e=>e.preventDefault()}
  else b.onclick=()=>{key(b.dataset.k);nota(b.dataset.k)}});
-// --- botões grandes ---
-{let q=0,iv=0,n=0,ul=0,ocup=0;const M=x=>$('vm').textContent=x,para=()=>{clearTimeout(q);clearInterval(iv)};
- const um=b=>{if(n>=10){para();M('Solte para continuar');return}n++;stopCh();run(()=>raw(b.dataset.v));M((b.dataset.v=='VOLUP'?'Aumentando':'Diminuindo')+(live()?'':': conectando'))};
- const sai=()=>{ocup&&clearInterval(ocup);ocup=0};
- document.querySelectorAll('[data-v]').forEach(b=>{b.onpointerdown=()=>{if(Date.now()-ul<250)return;ul=Date.now();para();sai();n=0;um(b);q=setTimeout(()=>iv=setInterval(()=>um(b),500),600)};b.onpointerup=b.onpointercancel=b.onpointerleave=para;b.oncontextmenu=e=>e.preventDefault();b.onclick=e=>{if(e.detail===0){n=0;um(b)}}});
- // nivel: abaixa ate o zero e sobe ate o ponto escolhido
- document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{if(ocup)return;run(()=>{stopCh();const alvo=+b.dataset.n;let i=0;M('Ajustando: '+b.textContent.toLowerCase());ocup=setInterval(()=>{if(!live()){sai();M('Sem conexão');return}if(i<50)raw('VOLDOWN');else if(i<50+alvo)raw('VOLUP');else{sai();M('Volume '+b.textContent.toLowerCase())}i++},70)})});
- $('abv').onclick=()=>{$('vo').hidden=false;M(live()?'Volume':'Conectando');if(!live())connect();try{navigator.wakeLock.request('screen').catch(()=>{})}catch{}};
- let fx=0;$('fx').onpointerdown=()=>{fx=setTimeout(()=>{sai();para();$('vo').hidden=true},1200)};$('fx').onpointerup=$('fx').onpointerleave=$('fx').onpointercancel=()=>clearTimeout(fx);$('fx').onclick=e=>{if(e.detail===0)$('vo').hidden=true};$('fx').oncontextmenu=e=>e.preventDefault()}
+// --- tela do vô: números e volume ---
+{let q=0,iv=0,n=0,ul=0,ocup=0,mt=0;const S=$('vo'),M=(x,ms)=>{$('vm').textContent=x;clearTimeout(mt);if(ms)mt=setTimeout(()=>$('vm').textContent='Escolha',ms)},para=()=>{clearTimeout(q);clearInterval(iv)};
+ const som=(...f)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}beep(...f)};
+ aviso=x=>{if(!S.hidden)M(x,6000)};
+ const um=b=>{if(n>=10){para();M('Solte o botão',3000);return}n++;run(()=>raw(b.dataset.v));M(b.dataset.v=='VOLUP'?'Aumentando o volume':'Diminuindo o volume',2000)};
+ S.querySelectorAll('[data-v]').forEach(b=>{b.onpointerdown=()=>{if(Date.now()-ul<250||ocup)return;ul=Date.now();para();n=0;som(740);um(b);q=setTimeout(()=>iv=setInterval(()=>um(b),500),700)};b.onpointerup=b.onpointercancel=b.onpointerleave=para;b.oncontextmenu=e=>e.preventDefault();b.onclick=e=>{if(e.detail===0){n=0;um(b)}}});
+ ['d1','d2','d3','d4'].forEach((k,i)=>{const b=document.createElement('button'),x=document.createElement('b');x.textContent=i+1;b.append(x,N[k]);
+  const vai=()=>{if(ocup)return;ocup=1;S.classList.add('oc');b.classList.add('sel');som(880,1175);M('Abrindo '+N[k],5000);if(!open(k))M('Não abriu. Chame alguém',6000);setTimeout(()=>{ocup=0;S.classList.remove('oc');b.classList.remove('sel')},k=='d2'?7000:4000)};
+  b.onpointerdown=vai;b.onclick=e=>{if(e.detail===0)vai()};b.oncontextmenu=e=>e.preventDefault();$('nt').append(b)});
+ const seg=(id,ms,f)=>{let z=0;const b=$(id),o=()=>clearTimeout(z);b.onpointerdown=()=>{o();z=setTimeout(f,ms)};b.onpointerup=b.onpointerleave=b.onpointercancel=o;b.oncontextmenu=e=>e.preventDefault();b.onclick=e=>{if(e.detail===0)f()}};
+ seg('fx',1200,()=>{para();S.hidden=true;try{if(location.protocol==='https:')history.replaceState(null,'','abrir.html')}catch{}});
+ seg('fd',2000,()=>{const on=tv;power();$('fd').textContent=on?'Segure para ligar a TV':'Segure para desligar a TV';M(on?'Desligando':'Ligando',4000)});
+ const luz=()=>{try{navigator.wakeLock.request('screen').catch(()=>{})}catch{}};
+ const abre=()=>{S.hidden=false;M('Escolha');if(!live()&&ls('token-'+tvIp()))connect();luz()};$('abv').onclick=abre;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!S.hidden)luz()});
+ if(new URLSearchParams(location.search).get('modo')=='vo'){document.title='TV do Vô';setTimeout(()=>{abre();try{if(location.protocol==='https:')history.replaceState(null,'','vo.html')}catch{}},0)}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!live()&&ls('token-'+tvIp()))connect()});
 if(ls('token-'+tvIp()))connect();else $('cfg').open=true;
 // --- atualização automática ---
 const VER=+$('ver').textContent.replace(/\D/g,'');let vendo=0;
-const novo=async()=>{if(Date.now()-vendo<30000||rec||!$('gs').hidden||!$('vo').hidden)return;vendo=Date.now();
+const novo=async()=>{if(Date.now()-vendo<30000||rec||!$('gs').hidden)return;const jaVo=!$('vo').hidden;if(jaVo&&vendo)return;vendo=Date.now();
  try{const x=await (await fetch('minhatv.html?t='+Date.now(),{cache:'no-store'})).text(),m=x.match(/id="ver">Versão (\d+)</);
-  if(m&&+m[1]>VER&&!rec&&$('gs').hidden)  {let ja='';try{ja=sessionStorage.getItem('upd');sessionStorage.setItem('upd',m[1])}catch{}if(ja!==m[1])location.replace('abrir.html')}}catch{}};
-try{if(location.protocol==='https:')history.replaceState(null,'','abrir.html')}catch{}
+  if(m&&+m[1]>VER&&!rec&&$('gs').hidden)  {let ja='';try{ja=sessionStorage.getItem('upd');sessionStorage.setItem('upd',m[1])}catch{}if(ja!==m[1])location.replace(jaVo||/vo\.html$|modo=vo/.test(location.href)?'vo.html':'abrir.html')}}catch{}};
+try{if(location.protocol==='https:'&&!/modo=vo/.test(location.search))history.replaceState(null,'','abrir.html')}catch{}
 novo();document.addEventListener('visibilitychange',()=>{if(!document.hidden)novo()});
 // --- gestos ---
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,(a.z||0)-(b.z||0));
