@@ -40,14 +40,14 @@ input,select{font:inherit;width:100%;min-height:46px;border-radius:8px;border:1p
 <div id="cam"><video id="v" playsinline muted></video><canvas id="c"></canvas><div id="msg"><p id="mt">Toque para começar</p><button class="main" id="go">Ligar a câmera</button></div></div>
 <div id="out" aria-live="polite"><div id="big">Câmera desligada</div><div id="sub">A imagem não sai do iPhone</div><div class="bar"><div id="bp"></div></div></div>
 <p class="st">Vendo: <b id="sg">nenhum</b>. Mão: <b id="sm">não aparece</b>. TV: <b id="stv">ligada</b></p>
-<p class="st">Volume e canal ficam travados. Para liberar, deixe a mão aberta e parada até encher a barra. Depois passe a mão para cima ou para baixo (volume) ou para o lado (canal). Trava de novo sozinho. 1 dedo: YouTube. 2: See Play. 3: Spotify. 4: Faroeste. Joinha: mudo. Mão fechada por 4 segundos: desliga. Toque na imagem para mudar a área de lugar.</p></section>
+<p class="st">Volume e canal ficam travados. Para liberar, deixe a mão aberta e parada até encher a barra. Depois passe a mão para cima ou para baixo (volume) ou para o lado (canal). Trava de novo sozinho. Sinais, só com a mão parada: 1 dedo: YouTube. 2: See Play. 3: Spotify. 4: Faroeste. Joinha: mudo. Mão fechada por 4 segundos: desliga. Toque na imagem para mudar a área de lugar.</p></section>
 <details class="box" id="cfg"><summary>Configurar a conexão</summary>
 <label for="area">Área lida pela câmera<select id="area"><option value="pequena">Pequena</option><option value="media">Média</option><option value="grande">Imagem inteira</option></select></label>
 <label for="sens">Sensibilidade do volume e do canal<select id="sens"><option value="baixa">Baixa: movimento maior</option><option value="media">Média</option><option value="alta">Alta: movimento menor</option></select></label>
 <label for="passo">Quanto o volume muda por movimento<select id="passo"><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option></select></label>
 <label for="ip">IP da TV<input id="ip" inputmode="decimal" autocomplete="off" value="192.168.1.14"></label>
 <button type="button" id="grv">Gravar caminho do See Play</button><p class="st" id="cam2"></p>
-<a id="aut" target="_blank" rel="noopener">1. Autorizar no Safari</a><button id="con">2. Conectar à TV</button><p class="st" id="ver">Versão 9</p></details>
+<a id="aut" target="_blank" rel="noopener">1. Autorizar no Safari</a><button id="con">2. Conectar à TV</button><p class="st" id="ver">Versão 10</p></details>
 </main>
 <script>
 {
@@ -126,7 +126,7 @@ const fire=(id,now)=>{
  else{const ok=open(id);pause=now+5000;show(N[id],ok?'Abrindo na TV':'Ainda não encontrei esse aplicativo','go');beep(880,1175)}
  reset()};
 // passar a mao (qualquer formato): trajetoria, velocidade e distancia em "maos"
-const SENS={baixa:1.35,media:1,alta:.72};let trail=[],size=0,sw=null,armada=0,desde=0,calmo=0,ult=null,fila=[],lib=0,eixo='',jaPalma=false;
+const SENS={baixa:1.35,media:1,alta:.72};let trail=[],size=0,sw=null,armada=0,desde=0,calmo=0,ult=null,fila=[],lib=0,eixo='',jaPalma=false,hx=0,hy=0,parou=0;
 const LIVRE=5000,travar=(now,som)=>{if(!lib)return;lib=0;eixo='';sw=null;ult=null;jaPalma=true;cur=null;flash=now+900;if(som)beep(440);show('Travado','Para o volume, abra a mão de novo','off')};
 const kk=()=>SENS[$('sens').value]||1;
 const mandar=(k,n)=>{fila.forEach(clearTimeout);fila=[];key(k);for(let i=1;i<n;i++)fila.push(setTimeout(()=>{if(live())raw(k)},i*80))};
@@ -144,7 +144,7 @@ const step=(p,now)=>{prog=0;if(going)return;if(p){const z=Math.max(d(p[0],p[9]),
  const c={x:0,y:0,t:now};p.forEach(q=>{c.x+=q.x/21;c.y+=q.y/21});const l=trail[trail.length-1];if(l){c.x=l.x+(c.x-l.x)*.65;c.y=l.y+(c.y-l.y)*.65}
  trail.push(c);while(trail.length>2&&now-trail[0].t>700)trail.shift();
  const o=trail.find(q=>now-q.t<=140)||l||c,dt=Math.max(33,now-o.t)/1000,vx=(c.x-o.x)/size/dt,vy=(c.y-o.y)/size/dt,v=Math.hypot(vx,vy);
- if(v>.6)calmo=now;if(!armada&&(now-calmo>150||now-desde>900))armada=now;
+ if(v>1)calmo=now;if(!armada&&(now-calmo>150||now-desde>900))armada=now;
  hist.push(classify(p));if(hist.length>7)hist.shift();const cnt={};hist.forEach(h=>cnt[h]=(cnt[h]||0)+1);const g=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
  if(now<pause){sw=null;return g}
  if(lib&&now>lib)travar(now,true);
@@ -156,10 +156,15 @@ const step=(p,now)=>{prog=0;if(going)return;if(p){const z=Math.max(d(p[0],p[9]),
  if(lib){cur=null;if(!ult||now-ult.t>1200)show(eixo?'Liberado: '+eixo:'Liberado','Passe a mão. Trava em '+Math.max(1,Math.ceil((lib-now)/1000))+' s','go');prog=(lib-now)/LIVRE;return g}
  if(cnt[g]<4)return g;
  if(g!='palma'&&cnt[g]>=6)jaPalma=false;
- if(now<flash||v>.7){cur=null;return g}
+ if(now<flash){cur=null;return g}
+ // sinais so valem com a mao parada: sem velocidade e sem sair do lugar
+ const o4=trail.find(q=>now-q.t<=400)||c,andou=Math.hypot(c.x-o4.x,c.y-o4.y)>size*.25;
+ if(andou||(cur&&Math.hypot(c.x-hx,c.y-hy)>size*.33))parou=now;
+ if(now-parou<300){const m=cur;cur=null;if(m||andou)show(tv?'Mão em movimento':'TV desligada','Pare a mão para fazer um sinal');return g}
+ if(!cur){hx=c.x;hy=c.y}
  if(!armada||(tv?g=='palma'&&jaPalma:g!='palma')){cur=null;if(!tv)show('TV desligada','Abra a mão por 2 segundos para ligar');return g}
- if(tv&&g=='palma'){if(cur!==g){cur=g;since=now}prog=Math.min(1,(now-since)/1500);show('Mão aberta','Continue parado para liberar o volume e o canal');if(prog>=1){lib=now+LIVRE;eixo='';ult=null;sw=null;trail=[];cur=null;beep(660,990);show('Liberado','Passe a mão para cima, para baixo ou para o lado','go')}return g}
- if(cur!==g){cur=g;since=now}
+ if(tv&&g=='palma'){if(cur!==g){cur=g;since=now;hx=c.x;hy=c.y}prog=Math.min(1,(now-since)/1500);show('Mão aberta','Continue parado para liberar o volume e o canal');if(prog>=1){lib=now+LIVRE;eixo='';ult=null;sw=null;trail=[];cur=null;beep(660,990);show('Liberado','Passe a mão para cima, para baixo ou para o lado','go')}return g}
+ if(cur!==g){cur=g;since=now;hx=c.x;hy=c.y}
  prog=Math.min(1,(now-since)/HOLD[g]);
  if(g=='punho')show('Desligando em '+Math.max(1,Math.ceil((HOLD.punho-(now-since))/1000)),'Abra a mão para cancelar','off');else show(LAB[g],'Continue: '+(g=='palma'?'ligar a TV':N[g]||''));
  if(prog>=1)fire(g,now);return g};
