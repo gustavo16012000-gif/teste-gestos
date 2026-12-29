@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Teste da Roku</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0a1f1f">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADOklEQVR4Xu3cMWoVURiG4VEsAmlEcCHWqQLpxQ24ONcRSGWdhdjYCClFRoImmXvny5xzYOZ/ntrAzPHjnXtHzJsPXz5P8JK3joUlxoFxkFMOlIOccqAc5JQD5SCnHCgHOeVAOcgpB8pBTjlQDnLKgXKQUw6Ug5xyoBzklAPlIKccKAc55UA5yCkHykFOOVAOcsqBcpBTDpSDnHKgHOSUA+Ug9y7/kdjD7V38M6xwcXO94k+9Xt9xmEVX8/H2m0jHzxyWMUa/c+41jn5XzHOdTrvLODpdKyf0OPP24+hxlazR/OTbj4PDaDyO5uMl0vb8+36Vfe7X90/R3fLE5dX9sDNpXI7TLGO7kWc4bhwj7+rYhp3koHEMu58ixpznoHGwR8bBIuPAOMgpB8pBTjlQDnLKgXKQK1SOj19/5udTWqFxTNOffZjIerXGMTORlSqO43EiK8+orLrjkJCzSo/DU+Y04zAR7znW8V3mX8rxlO8yj4zjZSYyTcZxUvGJKMd5ZSdiHGsV/KxqHIFqCTGOWJ2JGMcrVZiIcWxy7A8ixrHVgRNiHG0cciKjf3nLUf349v54t2YcWx1yFjOPlU0OvIxpUo7XOvYsZh4rsQqzMI5YnVn4zJGptgyPlVUKzsJj5byyszCOU4rPwjheZhaPvAT7j2X8y3uOv8ziOeMwi0Wlx6EWp9X9zGEZZ1Ush1msVGscZhEp9FixjFShcZAyDhYZB8ZBTjlQDnLKgXKQUw6Ug9ygclxe3efXxqIx5zloHNM06H4qGLOM0f+RethdHdjIMxz9T/Yj742NGj9WLm6uN14QW7Q9/8bj4Ejaj6PteFmv+cm3H8c0tb9Kzmq+jI7fVnpcK0s6nXaXcsw6XTFP9Dvnvl9l5+t+uL3zN9pDv1nM+o5DQnat42OFvTMOFhkHxkFOOVAOcsqBcpAb8RKskx29eO39KrMTjxU8VsgpB8pBTjlQDnLKgXKQ2/FLsJ2+WdoRjxU8VsgpB8pBTjlQDnLKgXKQUw6Ug5xyoBzklAPlIKccKAc55UA5yCkHykFOOVAOcsqBcpBTDpSDnHKgHOSUA+UgpxwoBznlQDnIKQfKQU45UA5yvwE+jZLfehDeigAAAABJRU5ErkJggg==">
+<style>
+:root{color-scheme:dark;--ink:#f3fbf8;--soft:#b9dcd5;--sun:#ffd23f}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0a1f1f;color:var(--ink);font:17px/1.45 -apple-system,Verdana,sans-serif}main{max-width:520px;margin:auto;padding:14px 12px 40px;display:grid;gap:12px}
+h1{font-size:26px;margin:0}p{margin:0}form{margin:0;display:grid}button{font:inherit;font-weight:700;border:0;color:#fff;cursor:pointer;min-height:48px;border-radius:14px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#nt{display:grid;grid-template-columns:1fr 1fr;gap:12px}#nt button{height:150px;border-radius:24px;font-size:22px;line-height:1.1}#nt b{display:block;font-size:82px;line-height:.95}
+#nt form:nth-child(1) button{background:#c4161c}#nt form:nth-child(2) button{background:#1557b0}#nt form:nth-child(3) button{background:#137a3a}#nt form:nth-child(4) button{background:#a34a00}
+#vv{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;font-size:20px;font-weight:700}#vv button{background:var(--sun);color:#10302f;font-size:64px;line-height:.8;height:104px;border-radius:22px}
+.box{background:#103534;border-radius:14px;padding:14px;display:grid;gap:10px}input{font:inherit;width:100%;min-height:46px;border-radius:8px;border:1px solid #2f7a75;background:#0a2c2b;color:var(--ink);padding:0 10px}
+.li{display:grid;grid-template-columns:24px 1fr 110px;gap:8px;align-items:center}a{color:var(--sun);display:inline-flex;align-items:center;min-height:44px}#err{color:#ffc9bf}.s{color:var(--soft);font-size:15px}
+</style></head><body><main>
+<h1>Teste da Roku</h1>
+<label for="ip" class="box">IP da TV Roku<input id="ip" inputmode="decimal" autocomplete="off" placeholder="Exemplo: 192.168.0.15"></label><p id="err" role="alert"></p>
+<div id="vv"></div><div id="nt"></div>
+<p class="s">Depois de cada toque, o iPhone sai desta página. Toque em voltar para o próximo.</p>
+<section class="box"><a id="lista" target="_blank" rel="noopener">Ver os aplicativos desta Roku</a><p class="s">Na lista, cada aplicativo tem um código em id. Copie o nome e o código para cá.</p><div id="ed" style="display:grid;gap:8px"></div></section>
+</main><script>
+{
+const $=i=>document.getElementById(i),ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch{return null}};
+let A=[['YouTube','837'],['Pluto TV','74519'],['Netflix','12'],['Spotify','22297']];try{const x=JSON.parse(ls('rokuapps'));if(Array.isArray(x)&&x.length==4)A=x.map(q=>[String(q[0]).slice(0,30),String(q[1]).slice(0,40)])}catch{}
+$('ip').value=ls('rokuip')||'';const ip=()=>$('ip').value.trim().replace(/,/g,'.');
+const ok=v=>/^(\d{1,3}\.){3}\d{1,3}$/.test(v)&&v.split('.').every(n=>n<=255)&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(v);
+const l=()=>{if(ok(ip())){$('lista').href='http://'+ip()+':8060/query/apps';ls('rokuip',ip());$('err').textContent=''}else $('lista').removeAttribute('href')};l();$('ip').oninput=l;
+const bt=(p,cam,...x)=>{const f=document.createElement('form'),b=document.createElement('button');f.method='post';b.append(...x);f.append(b);f.onsubmit=e=>{const c=cam();if(!ok(ip())||!c){e.preventDefault();$('err').textContent=c?'Escreva o IP da Roku. Ele é parecido com 192.168.0.15.':'Falta o código deste aplicativo.';$('ip').focus();return}f.action='http://'+ip()+':8060/'+c};p.append(f);return b};
+bt($('vv'),()=>'keypress/VolumeDown','−').setAttribute('aria-label','Diminuir volume');{const s=document.createElement('span');s.textContent='Volume';$('vv').append(s)}bt($('vv'),()=>'keypress/VolumeUp','+').setAttribute('aria-label','Aumentar volume');
+A.forEach((a,i)=>{const n=document.createElement('b'),t=document.createElement('span');n.textContent=i+1;t.textContent=a[0];bt($('nt'),()=>/^[\w.-]+$/.test(a[1])?'launch/'+a[1]:'',n,t);
+ const d=document.createElement('div');d.className='li';const g=document.createElement('b');g.textContent=i+1;const x=document.createElement('input'),y=document.createElement('input');x.value=a[0];y.value=a[1];x.id='n'+i;y.id='c'+i;x.setAttribute('aria-label','Nome do botão '+(i+1));y.setAttribute('aria-label','Código do botão '+(i+1));
+ const s=()=>{a[0]=x.value;a[1]=y.value.trim();t.textContent=a[0];ls('rokuapps',JSON.stringify(A))};x.oninput=y.oninput=s;d.append(g,x,y);$('ed').append(d)});
+}
+</script></body></html>
